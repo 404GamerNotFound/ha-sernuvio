@@ -1,0 +1,10 @@
+# Changelog
+
+## 1.0.0
+
+First version.
+
+- Devices for the panel, its servers, websites, Docker containers and virtual machines.
+- Switches for maintenance mode, containers and virtual machines; buttons to restart and to back up.
+- Confirms the self-signed certificate of the panel by its fingerprint and accepts only that one.
+- English, German, Spanish and French.

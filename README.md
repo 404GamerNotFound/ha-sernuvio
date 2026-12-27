@@ -1,0 +1,75 @@
+# Sernuvio for Home Assistant
+
+<img src="custom_components/sernuvio/brand/icon.png" alt="" width="96" align="right">
+
+Watch and control your [Sernuvio](https://sernuvio.de) hosting panel from Home Assistant: servers, websites, Docker containers and virtual machines.
+
+🇩🇪 [Deutsche Anleitung](README.de.md)
+
+> **Early version.** Tested against a local copy of the panel, not yet against a server in daily use. Please report problems in the [issues](https://github.com/404GamerNotFound/ha-sernuvio/issues).
+
+## Installation
+
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=404GamerNotFound&repository=ha-sernuvio&category=integration)
+
+1. Open the link above, or add `404GamerNotFound/ha-sernuvio` as a custom repository of type *Integration*. Install **Sernuvio** and restart Home Assistant.
+2. In the Sernuvio panel, open **My account → API keys** and create a key. *Read only* is enough to watch. *Read and change* adds switches and buttons.
+3. In Home Assistant, open **Settings → Devices & services → Add integration → Sernuvio** and enter the address of the panel and the key.
+4. If the panel uses the certificate it issued itself, Home Assistant shows its fingerprint. Compare it with the output of `sudo sernuvio-panel-cert --fingerprint` on the server. Afterwards only this certificate is accepted.
+
+Requires Home Assistant 2026.10 or newer.
+
+## Devices
+
+```
+Sernuvio panel
+└── Server (this one and those of the cluster)
+    ├── Website
+    │   └── its Docker container
+    ├── other containers, for example game servers
+    └── Virtual machine
+```
+
+Each website, container and virtual machine is a device of its own, so you can put it in an area, use it in automations or disable it. New ones appear by themselves, deleted ones disappear.
+
+| Device | Shown | With a key that may change things |
+|---|---|---|
+| Panel | alerts, number of websites, expiry of the API key | |
+| Server | CPU, memory, disk, stopped services, pending updates, restart required; load, free space and running time are disabled at first | |
+| Website | online, problem, response time, availability over 30 days, requests today, traffic this month, certificate expiry, last backup, PHP version, WordPress updates, preview picture | maintenance mode, back up now, availability monitoring |
+| Container | running, state, CPU, memory | start, stop, restart |
+| Virtual machine | running, state, memory, disk | start, shut down, restart |
+
+What you see depends on the account the key belongs to. Administrators see everything, customers only their own websites, containers and virtual machines, and no servers.
+
+**Containers and the usage of virtual machines need a panel newer than 0.27.0.** Everything else works with 0.26.0 and later.
+
+## Good to know
+
+- The panel is asked once a minute. Statistics follow every 5 minutes, backups and maintenance mode every 15, certificates every 30.
+- Turning off a container or a virtual machine really stops it. Visitors of the website then see an error.
+- If the panel gets a new certificate or the key expires, Home Assistant asks you to check the connection.
+- If administrators may only sign in from certain networks, the address of Home Assistant has to be one of them.
+- The API key is stored in Home Assistant and is part of its backups. You can delete it in the panel at any time.
+
+## Example
+
+A message when a website goes down:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.shop_online
+    to: "off"
+    for: "00:05:00"
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.my_phone
+    data:
+      message: "shop.example.com is down"
+```
+
+## License
+
+[MIT](LICENSE). The Sernuvio panel itself is licensed under the AGPL-3.0.

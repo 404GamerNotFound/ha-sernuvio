@@ -1,0 +1,190 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect a Sernuvio panel",
+        "data": {
+          "url": "Address",
+          "token": "API key"
+        },
+        "data_description": {
+          "url": "As in the browser, for example {example}. A host name alone is enough if the panel uses port 8443.",
+          "token": "Created in the panel under My account → API keys. “Read only” is enough to watch, “Read and change” adds switches and buttons."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "url": "Address",
+          "token": "API key"
+        },
+        "data_description": {
+          "url": "As in the browser, for example {example}. A host name alone is enough if the panel uses port 8443.",
+          "token": "Leave empty to keep the current key."
+        },
+        "title": "Change the connection"
+      },
+      "reauth_confirm": {
+        "title": "Check the connection",
+        "description": "{url} no longer accepts the API key, or shows a different certificate. If only the certificate is new, leave the field empty and compare the fingerprint in the next step.",
+        "data": {
+          "token": "API key"
+        },
+        "data_description": {
+          "token": "Leave empty to keep the current key."
+        }
+      },
+      "certificate": {
+        "title": "Compare the certificate",
+        "description": "The panel uses a certificate it issued itself. Its SHA-256 fingerprint is:\n\n`{fingerprint}`\n\nCompare it with the output of `{command}` on the server. If both are the same, continue. From then on, Home Assistant accepts only this certificate."
+      }
+    },
+    "error": {
+      "invalid_url": "This is not the address of a panel.",
+      "cannot_connect": "The panel cannot be reached. Check address and port, and whether the server's firewall lets Home Assistant through.",
+      "invalid_auth": "The panel does not accept this API key. It may have expired, or administrators may only connect from certain networks.",
+      "https_required": "The panel only answers over HTTPS. Use an address that starts with https://.",
+      "certificate_changed": "The panel now shows a different certificate. Start again.",
+      "not_sernuvio": "There is an answer at this address, but not from a Sernuvio panel."
+    },
+    "abort": {
+      "already_configured": "This account of the panel is already set up.",
+      "reauth_successful": "The connection works again.",
+      "reconfigure_successful": "The connection was changed."
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "The panel refused: {error}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "services": {
+        "name": "Services"
+      },
+      "reboot_required": {
+        "name": "Restart required",
+        "state": {
+          "on": "Yes",
+          "off": "No"
+        }
+      },
+      "online": {
+        "name": "Online"
+      },
+      "backup_running": {
+        "name": "Backup running"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Alerts"
+      },
+      "websites": {
+        "name": "Websites"
+      },
+      "token_expires": {
+        "name": "API key expires"
+      },
+      "cpu": {
+        "name": "CPU"
+      },
+      "memory": {
+        "name": "Memory"
+      },
+      "disk": {
+        "name": "Disk"
+      },
+      "disk_free": {
+        "name": "Free disk space"
+      },
+      "load": {
+        "name": "Load"
+      },
+      "uptime": {
+        "name": "Running for"
+      },
+      "updates": {
+        "name": "Pending updates"
+      },
+      "response_time": {
+        "name": "Response time"
+      },
+      "uptime_30d": {
+        "name": "Availability (30 days)"
+      },
+      "requests_today": {
+        "name": "Requests today"
+      },
+      "errors_today": {
+        "name": "Errors today"
+      },
+      "traffic_month": {
+        "name": "Traffic this month"
+      },
+      "certificate_expires": {
+        "name": "Certificate expires"
+      },
+      "last_backup": {
+        "name": "Last backup"
+      },
+      "website_status": {
+        "name": "Status",
+        "state": {
+          "active": "Active",
+          "suspended": "Suspended"
+        }
+      },
+      "php_version": {
+        "name": "PHP version"
+      },
+      "wordpress_updates": {
+        "name": "WordPress updates"
+      },
+      "container_state": {
+        "name": "State",
+        "state": {
+          "created": "Created",
+          "dead": "Dead",
+          "exited": "Stopped",
+          "loading": "Loading image",
+          "paused": "Paused",
+          "removing": "Being removed",
+          "restarting": "Restarting",
+          "running": "Running"
+        }
+      },
+      "vm_state": {
+        "name": "State",
+        "state": {
+          "error": "Error",
+          "frozen": "Paused",
+          "missing": "Missing",
+          "running": "Running",
+          "stopped": "Stopped"
+        }
+      }
+    },
+    "switch": {
+      "maintenance": {
+        "name": "Maintenance mode"
+      },
+      "uptime_monitoring": {
+        "name": "Availability monitoring"
+      },
+      "power": {
+        "name": "Power"
+      }
+    },
+    "button": {
+      "backup": {
+        "name": "Back up now"
+      }
+    },
+    "image": {
+      "preview": {
+        "name": "Preview"
+      }
+    }
+  }
+}

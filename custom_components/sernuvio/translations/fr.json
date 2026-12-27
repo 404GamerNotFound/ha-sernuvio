@@ -1,0 +1,190 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connecter un panneau Sernuvio",
+        "data": {
+          "url": "Adresse",
+          "token": "Clé d’API"
+        },
+        "data_description": {
+          "url": "Comme dans le navigateur, par exemple {example}. Le nom du serveur suffit si le panneau utilise le port 8443.",
+          "token": "À créer dans le panneau sous Mon compte → Clés d’API. « Lecture seule » suffit pour consulter, « Lire et modifier » ajoute interrupteurs et boutons."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "url": "Adresse",
+          "token": "Clé d’API"
+        },
+        "data_description": {
+          "url": "Comme dans le navigateur, par exemple {example}. Le nom du serveur suffit si le panneau utilise le port 8443.",
+          "token": "Laisser vide pour conserver la clé actuelle."
+        },
+        "title": "Modifier la connexion"
+      },
+      "reauth_confirm": {
+        "title": "Vérifier la connexion",
+        "description": "{url} n’accepte plus la clé d’API ou présente un autre certificat. Si seul le certificat est nouveau, laissez le champ vide et comparez l’empreinte à l’étape suivante.",
+        "data": {
+          "token": "Clé d’API"
+        },
+        "data_description": {
+          "token": "Laisser vide pour conserver la clé actuelle."
+        }
+      },
+      "certificate": {
+        "title": "Comparer le certificat",
+        "description": "Le panneau utilise un certificat qu’il a émis lui-même. Son empreinte SHA-256 est :\n\n`{fingerprint}`\n\nComparez-la à la sortie de `{command}` sur le serveur. Si elles sont identiques, continuez. Home Assistant n’acceptera ensuite que ce certificat."
+      }
+    },
+    "error": {
+      "invalid_url": "Ce n’est pas l’adresse d’un panneau.",
+      "cannot_connect": "Le panneau est injoignable. Vérifiez l’adresse, le port et si le pare-feu du serveur laisse passer Home Assistant.",
+      "invalid_auth": "Le panneau n’accepte pas cette clé d’API. Elle a peut-être expiré, ou les administrateurs ne peuvent se connecter que depuis certains réseaux.",
+      "https_required": "Le panneau ne répond qu’en HTTPS. Utilisez une adresse commençant par https://.",
+      "certificate_changed": "Le panneau présente maintenant un autre certificat. Recommencez.",
+      "not_sernuvio": "Quelque chose répond à cette adresse, mais pas un panneau Sernuvio."
+    },
+    "abort": {
+      "already_configured": "Ce compte du panneau est déjà configuré.",
+      "reauth_successful": "La connexion fonctionne à nouveau.",
+      "reconfigure_successful": "La connexion a été modifiée."
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "Le panneau a refusé : {error}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "services": {
+        "name": "Services"
+      },
+      "reboot_required": {
+        "name": "Redémarrage nécessaire",
+        "state": {
+          "on": "Oui",
+          "off": "Non"
+        }
+      },
+      "online": {
+        "name": "En ligne"
+      },
+      "backup_running": {
+        "name": "Sauvegarde en cours"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Alertes"
+      },
+      "websites": {
+        "name": "Sites web"
+      },
+      "token_expires": {
+        "name": "Expiration de la clé d’API"
+      },
+      "cpu": {
+        "name": "CPU"
+      },
+      "memory": {
+        "name": "Mémoire"
+      },
+      "disk": {
+        "name": "Disque"
+      },
+      "disk_free": {
+        "name": "Espace disque libre"
+      },
+      "load": {
+        "name": "Charge"
+      },
+      "uptime": {
+        "name": "En marche depuis"
+      },
+      "updates": {
+        "name": "Mises à jour en attente"
+      },
+      "response_time": {
+        "name": "Temps de réponse"
+      },
+      "uptime_30d": {
+        "name": "Disponibilité (30 jours)"
+      },
+      "requests_today": {
+        "name": "Requêtes aujourd’hui"
+      },
+      "errors_today": {
+        "name": "Erreurs aujourd’hui"
+      },
+      "traffic_month": {
+        "name": "Trafic ce mois-ci"
+      },
+      "certificate_expires": {
+        "name": "Expiration du certificat"
+      },
+      "last_backup": {
+        "name": "Dernière sauvegarde"
+      },
+      "website_status": {
+        "name": "État",
+        "state": {
+          "active": "Actif",
+          "suspended": "Suspendu"
+        }
+      },
+      "php_version": {
+        "name": "Version de PHP"
+      },
+      "wordpress_updates": {
+        "name": "Mises à jour WordPress"
+      },
+      "container_state": {
+        "name": "État",
+        "state": {
+          "created": "Créé",
+          "dead": "Mort",
+          "exited": "Arrêté",
+          "loading": "Chargement de l’image",
+          "paused": "En pause",
+          "removing": "En cours de suppression",
+          "restarting": "Redémarrage",
+          "running": "En marche"
+        }
+      },
+      "vm_state": {
+        "name": "État",
+        "state": {
+          "error": "Erreur",
+          "frozen": "En pause",
+          "missing": "Absente",
+          "running": "En marche",
+          "stopped": "Arrêtée"
+        }
+      }
+    },
+    "switch": {
+      "maintenance": {
+        "name": "Mode maintenance"
+      },
+      "uptime_monitoring": {
+        "name": "Surveiller la disponibilité"
+      },
+      "power": {
+        "name": "Marche"
+      }
+    },
+    "button": {
+      "backup": {
+        "name": "Sauvegarder maintenant"
+      }
+    },
+    "image": {
+      "preview": {
+        "name": "Aperçu"
+      }
+    }
+  }
+}

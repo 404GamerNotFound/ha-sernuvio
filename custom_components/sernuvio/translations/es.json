@@ -1,0 +1,190 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar un panel Sernuvio",
+        "data": {
+          "url": "Dirección",
+          "token": "Clave de API"
+        },
+        "data_description": {
+          "url": "Como en el navegador, por ejemplo {example}. Basta el nombre del servidor si el panel usa el puerto 8443.",
+          "token": "Se crea en el panel, en Mi cuenta → Claves de API. «Solo lectura» basta para ver; «Leer y modificar» añade interruptores y botones."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "url": "Dirección",
+          "token": "Clave de API"
+        },
+        "data_description": {
+          "url": "Como en el navegador, por ejemplo {example}. Basta el nombre del servidor si el panel usa el puerto 8443.",
+          "token": "Déjela vacía para conservar la clave actual."
+        },
+        "title": "Cambiar la conexión"
+      },
+      "reauth_confirm": {
+        "title": "Comprobar la conexión",
+        "description": "{url} ya no acepta la clave de API o muestra otro certificado. Si solo es nuevo el certificado, deje el campo vacío y compare la huella en el paso siguiente.",
+        "data": {
+          "token": "Clave de API"
+        },
+        "data_description": {
+          "token": "Déjela vacía para conservar la clave actual."
+        }
+      },
+      "certificate": {
+        "title": "Comparar el certificado",
+        "description": "El panel usa un certificado emitido por él mismo. Su huella SHA-256 es:\n\n`{fingerprint}`\n\nCompárela con la salida de `{command}` en el servidor. Si coinciden, continúe. A partir de entonces, Home Assistant solo acepta este certificado."
+      }
+    },
+    "error": {
+      "invalid_url": "No es la dirección de un panel.",
+      "cannot_connect": "No se puede acceder al panel. Compruebe la dirección, el puerto y si el cortafuegos del servidor deja pasar a Home Assistant.",
+      "invalid_auth": "El panel no acepta esta clave de API. Quizá haya caducado o los administradores solo puedan conectarse desde ciertas redes.",
+      "https_required": "El panel solo responde por HTTPS. Use una dirección que empiece por https://.",
+      "certificate_changed": "El panel muestra ahora otro certificado. Empiece de nuevo.",
+      "not_sernuvio": "En esta dirección responde algo, pero no un panel Sernuvio."
+    },
+    "abort": {
+      "already_configured": "Esta cuenta del panel ya está configurada.",
+      "reauth_successful": "La conexión vuelve a funcionar.",
+      "reconfigure_successful": "Se ha cambiado la conexión."
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "El panel lo ha rechazado: {error}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "services": {
+        "name": "Servicios"
+      },
+      "reboot_required": {
+        "name": "Reinicio necesario",
+        "state": {
+          "on": "Sí",
+          "off": "No"
+        }
+      },
+      "online": {
+        "name": "En línea"
+      },
+      "backup_running": {
+        "name": "Copia en curso"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Avisos"
+      },
+      "websites": {
+        "name": "Sitios web"
+      },
+      "token_expires": {
+        "name": "Caducidad de la clave de API"
+      },
+      "cpu": {
+        "name": "CPU"
+      },
+      "memory": {
+        "name": "Memoria"
+      },
+      "disk": {
+        "name": "Disco"
+      },
+      "disk_free": {
+        "name": "Espacio libre"
+      },
+      "load": {
+        "name": "Carga"
+      },
+      "uptime": {
+        "name": "Tiempo en marcha"
+      },
+      "updates": {
+        "name": "Actualizaciones pendientes"
+      },
+      "response_time": {
+        "name": "Tiempo de respuesta"
+      },
+      "uptime_30d": {
+        "name": "Disponibilidad (30 días)"
+      },
+      "requests_today": {
+        "name": "Peticiones hoy"
+      },
+      "errors_today": {
+        "name": "Errores hoy"
+      },
+      "traffic_month": {
+        "name": "Tráfico este mes"
+      },
+      "certificate_expires": {
+        "name": "Caducidad del certificado"
+      },
+      "last_backup": {
+        "name": "Última copia de seguridad"
+      },
+      "website_status": {
+        "name": "Estado",
+        "state": {
+          "active": "Activo",
+          "suspended": "Suspendido"
+        }
+      },
+      "php_version": {
+        "name": "Versión de PHP"
+      },
+      "wordpress_updates": {
+        "name": "Actualizaciones de WordPress"
+      },
+      "container_state": {
+        "name": "Estado",
+        "state": {
+          "created": "Creado",
+          "dead": "Muerto",
+          "exited": "Detenido",
+          "loading": "Descargando imagen",
+          "paused": "En pausa",
+          "removing": "Eliminándose",
+          "restarting": "Reiniciándose",
+          "running": "En marcha"
+        }
+      },
+      "vm_state": {
+        "name": "Estado",
+        "state": {
+          "error": "Error",
+          "frozen": "En pausa",
+          "missing": "No existe",
+          "running": "En marcha",
+          "stopped": "Detenida"
+        }
+      }
+    },
+    "switch": {
+      "maintenance": {
+        "name": "Modo mantenimiento"
+      },
+      "uptime_monitoring": {
+        "name": "Supervisar disponibilidad"
+      },
+      "power": {
+        "name": "Encendido"
+      }
+    },
+    "button": {
+      "backup": {
+        "name": "Crear copia ahora"
+      }
+    },
+    "image": {
+      "preview": {
+        "name": "Vista previa"
+      }
+    }
+  }
+}

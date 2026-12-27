@@ -1,0 +1,13 @@
+{
+  "domain": "sernuvio",
+  "name": "Sernuvio",
+  "categories": ["computers_network.monitoring"],
+  "codeowners": ["@404GamerNotFound"],
+  "config_flow": true,
+  "documentation": "https://github.com/404GamerNotFound/ha-sernuvio",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/404GamerNotFound/ha-sernuvio/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

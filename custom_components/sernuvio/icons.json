@@ -1,0 +1,98 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "services": {
+        "default": "mdi:cogs"
+      },
+      "reboot_required": {
+        "default": "mdi:restart-alert"
+      },
+      "backup_running": {
+        "default": "mdi:backup-restore"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "default": "mdi:bell-alert"
+      },
+      "websites": {
+        "default": "mdi:web"
+      },
+      "cpu": {
+        "default": "mdi:cpu-64-bit"
+      },
+      "memory": {
+        "default": "mdi:memory"
+      },
+      "disk": {
+        "default": "mdi:harddisk"
+      },
+      "disk_free": {
+        "default": "mdi:harddisk"
+      },
+      "load": {
+        "default": "mdi:gauge"
+      },
+      "updates": {
+        "default": "mdi:package-up"
+      },
+      "uptime_30d": {
+        "default": "mdi:chart-line"
+      },
+      "requests_today": {
+        "default": "mdi:eye"
+      },
+      "errors_today": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "traffic_month": {
+        "default": "mdi:swap-vertical"
+      },
+      "certificate_expires": {
+        "default": "mdi:certificate"
+      },
+      "last_backup": {
+        "default": "mdi:backup-restore"
+      },
+      "website_status": {
+        "default": "mdi:web-check"
+      },
+      "php_version": {
+        "default": "mdi:language-php"
+      },
+      "wordpress_updates": {
+        "default": "mdi:wordpress"
+      },
+      "container_state": {
+        "default": "mdi:docker"
+      },
+      "vm_state": {
+        "default": "mdi:server"
+      },
+      "token_expires": {
+        "default": "mdi:key-alert"
+      }
+    },
+    "switch": {
+      "maintenance": {
+        "default": "mdi:wrench-clock"
+      },
+      "uptime_monitoring": {
+        "default": "mdi:heart-pulse"
+      },
+      "power": {
+        "default": "mdi:power"
+      }
+    },
+    "button": {
+      "backup": {
+        "default": "mdi:cloud-upload"
+      }
+    },
+    "image": {
+      "preview": {
+        "default": "mdi:image"
+      }
+    }
+  }
+}

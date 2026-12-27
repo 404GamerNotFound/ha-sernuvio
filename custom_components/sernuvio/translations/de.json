@@ -1,0 +1,190 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sernuvio-Panel verbinden",
+        "data": {
+          "url": "Adresse",
+          "token": "API-Schlüssel"
+        },
+        "data_description": {
+          "url": "Wie im Browser, zum Beispiel {example}. Der Hostname allein genügt, wenn das Panel den Port 8443 benutzt.",
+          "token": "Im Panel unter Mein Konto → API-Schlüssel anlegen. „Nur lesen“ genügt zum Ansehen, „Lesen und ändern“ bringt Schalter und Knöpfe dazu."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "url": "Adresse",
+          "token": "API-Schlüssel"
+        },
+        "data_description": {
+          "url": "Wie im Browser, zum Beispiel {example}. Der Hostname allein genügt, wenn das Panel den Port 8443 benutzt.",
+          "token": "Leer lassen, um den bisherigen Schlüssel zu behalten."
+        },
+        "title": "Verbindung ändern"
+      },
+      "reauth_confirm": {
+        "title": "Verbindung prüfen",
+        "description": "{url} nimmt den API-Schlüssel nicht mehr an oder zeigt ein anderes Zertifikat. Ist nur das Zertifikat neu, das Feld leer lassen und im nächsten Schritt den Fingerabdruck vergleichen.",
+        "data": {
+          "token": "API-Schlüssel"
+        },
+        "data_description": {
+          "token": "Leer lassen, um den bisherigen Schlüssel zu behalten."
+        }
+      },
+      "certificate": {
+        "title": "Zertifikat vergleichen",
+        "description": "Das Panel benutzt ein selbst ausgestelltes Zertifikat. Sein SHA-256-Fingerabdruck lautet:\n\n`{fingerprint}`\n\nVergleiche ihn mit der Ausgabe von `{command}` auf dem Server. Stimmen beide überein, geht es weiter. Home Assistant nimmt danach nur noch dieses Zertifikat an."
+      }
+    },
+    "error": {
+      "invalid_url": "Das ist keine Adresse eines Panels.",
+      "cannot_connect": "Das Panel ist nicht erreichbar. Prüfe Adresse und Port und ob die Firewall des Servers Home Assistant durchlässt.",
+      "invalid_auth": "Das Panel nimmt diesen API-Schlüssel nicht an. Vielleicht ist er abgelaufen, oder Administratoren dürfen sich nur aus bestimmten Netzen verbinden.",
+      "https_required": "Das Panel antwortet nur über HTTPS. Nimm eine Adresse, die mit https:// beginnt.",
+      "certificate_changed": "Das Panel zeigt inzwischen ein anderes Zertifikat. Fang noch einmal von vorn an.",
+      "not_sernuvio": "Unter dieser Adresse antwortet etwas, aber kein Sernuvio-Panel."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto des Panels ist schon eingerichtet.",
+      "reauth_successful": "Die Verbindung steht wieder.",
+      "reconfigure_successful": "Die Verbindung wurde geändert."
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "Das Panel hat abgelehnt: {error}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "services": {
+        "name": "Dienste"
+      },
+      "reboot_required": {
+        "name": "Neustart nötig",
+        "state": {
+          "on": "Ja",
+          "off": "Nein"
+        }
+      },
+      "online": {
+        "name": "Erreichbar"
+      },
+      "backup_running": {
+        "name": "Sicherung läuft"
+      }
+    },
+    "sensor": {
+      "alerts": {
+        "name": "Hinweise"
+      },
+      "websites": {
+        "name": "Webseiten"
+      },
+      "token_expires": {
+        "name": "API-Schlüssel läuft ab"
+      },
+      "cpu": {
+        "name": "CPU"
+      },
+      "memory": {
+        "name": "Arbeitsspeicher"
+      },
+      "disk": {
+        "name": "Festplatte"
+      },
+      "disk_free": {
+        "name": "Freier Speicherplatz"
+      },
+      "load": {
+        "name": "Last"
+      },
+      "uptime": {
+        "name": "Läuft seit"
+      },
+      "updates": {
+        "name": "Anstehende Updates"
+      },
+      "response_time": {
+        "name": "Antwortzeit"
+      },
+      "uptime_30d": {
+        "name": "Verfügbarkeit (30 Tage)"
+      },
+      "requests_today": {
+        "name": "Zugriffe heute"
+      },
+      "errors_today": {
+        "name": "Fehler heute"
+      },
+      "traffic_month": {
+        "name": "Traffic diesen Monat"
+      },
+      "certificate_expires": {
+        "name": "Zertifikat läuft ab"
+      },
+      "last_backup": {
+        "name": "Letzte Sicherung"
+      },
+      "website_status": {
+        "name": "Status",
+        "state": {
+          "active": "Aktiv",
+          "suspended": "Gesperrt"
+        }
+      },
+      "php_version": {
+        "name": "PHP-Version"
+      },
+      "wordpress_updates": {
+        "name": "WordPress-Updates"
+      },
+      "container_state": {
+        "name": "Zustand",
+        "state": {
+          "created": "Angelegt",
+          "dead": "Abgestürzt",
+          "exited": "Gestoppt",
+          "loading": "Image wird geladen",
+          "paused": "Angehalten",
+          "removing": "Wird entfernt",
+          "restarting": "Startet neu",
+          "running": "Läuft"
+        }
+      },
+      "vm_state": {
+        "name": "Zustand",
+        "state": {
+          "error": "Fehler",
+          "frozen": "Angehalten",
+          "missing": "Fehlt",
+          "running": "Läuft",
+          "stopped": "Gestoppt"
+        }
+      }
+    },
+    "switch": {
+      "maintenance": {
+        "name": "Wartungsmodus"
+      },
+      "uptime_monitoring": {
+        "name": "Erreichbarkeit überwachen"
+      },
+      "power": {
+        "name": "Betrieb"
+      }
+    },
+    "button": {
+      "backup": {
+        "name": "Jetzt sichern"
+      }
+    },
+    "image": {
+      "preview": {
+        "name": "Vorschau"
+      }
+    }
+  }
+}
