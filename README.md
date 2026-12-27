@@ -2,7 +2,7 @@
 
 <img src="custom_components/sernuvio/brand/icon.png" alt="" width="96" align="right">
 
-Watch and control your [Sernuvio](https://sernuvio.de) hosting panel from Home Assistant: servers, websites, Docker containers and virtual machines.
+Watch and control your [Sernuvio](https://sernuvio.de) hosting panel from Home Assistant: servers, websites, Docker containers, virtual machines and game servers.
 
 🇩🇪 [Deutsche Anleitung](README.de.md)
 
@@ -27,10 +27,11 @@ Sernuvio panel
     ├── Website
     │   └── its Docker container
     ├── other containers, for example game servers
-    └── Virtual machine
+    ├── Virtual machine
+    └── Game server (SteamCMD)
 ```
 
-Each website, container and virtual machine is a device of its own, so you can put it in an area, use it in automations or disable it. New ones appear by themselves, deleted ones disappear.
+Each website, container, virtual machine and game server is a device of its own, so you can put it in an area, use it in automations or disable it. New ones appear by themselves, deleted ones disappear.
 
 | Device | Shown | With a key that may change things |
 |---|---|---|
@@ -39,15 +40,17 @@ Each website, container and virtual machine is a device of its own, so you can p
 | Website | online, problem, response time, availability over 30 days, requests today, traffic this month, certificate expiry, last backup, PHP version, WordPress updates, preview picture | maintenance mode, back up now, availability monitoring |
 | Container | running, state, CPU, memory | start, stop, restart |
 | Virtual machine | running, state, memory, disk | start, shut down, restart |
+| Game server | running, state (also “crashed” and “installing or updating”), problem, memory, disk, address to join | start, stop, restart, update game |
 
 What you see depends on the account the key belongs to. Administrators see everything, customers only their own websites, containers and virtual machines, and no servers.
 
-**Containers and the usage of virtual machines need a panel newer than 0.27.0.** Everything else works with 0.26.0 and later.
+**Containers and the usage of virtual machines need a panel from 0.28.0 on, game servers from 0.29.0 on.** Game servers are those installed with SteamCMD; those of Pterodactyl appear as containers. Everything else works with 0.26.0 and later.
 
 ## Good to know
 
 - The panel is asked once a minute. Statistics follow every 5 minutes, backups and maintenance mode every 15, certificates every 30.
-- Turning off a container or a virtual machine really stops it. Visitors of the website then see an error.
+- Turning off a container, a virtual machine or a game server really stops it. Visitors of the website then see an error, players lose the connection.
+- While a game is being installed or updated, its switch and buttons are unavailable.
 - If the panel gets a new certificate or the key expires, Home Assistant asks you to check the connection.
 - If administrators may only sign in from certain networks, the address of Home Assistant has to be one of them.
 - The API key is stored in Home Assistant and is part of its backups. You can delete it in the panel at any time.

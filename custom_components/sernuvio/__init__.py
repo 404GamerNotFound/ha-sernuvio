@@ -1,4 +1,4 @@
-"""The Sernuvio integration: websites, containers and virtual machines of a panel."""
+"""The Sernuvio integration: websites, containers, virtual machines and game servers."""
 
 from homeassistant.const import CONF_TOKEN, CONF_URL, Platform
 from homeassistant.core import HomeAssistant

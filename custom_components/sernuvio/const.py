@@ -27,5 +27,6 @@ SERVER = "server"
 WEBSITE = "website"
 CONTAINER = "container"
 VM = "vm"
+GAME = "game"
 
 LOCAL_SERVER = "local"

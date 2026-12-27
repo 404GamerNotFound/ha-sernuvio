@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Game servers installed with SteamCMD: running, state, problem, memory and disk; start, stop, restart and update. Needs panel 0.29.0.
+
 ## 1.0.0
 
 First version.

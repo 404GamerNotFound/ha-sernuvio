@@ -13,9 +13,9 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONTAINER, SERVER, VM, WEBSITE
+from .const import CONTAINER, GAME, SERVER, VM, WEBSITE
 from .coordinator import Item, SernuvioConfigEntry
-from .entity import SernuvioDescription, SernuvioEntity, async_add_described
+from .entity import SernuvioDescription, SernuvioEntity, async_add_described, game_address
 
 PARALLEL_UPDATES = 0
 
@@ -105,6 +105,25 @@ DESCRIPTIONS = (
         device_class=BinarySensorDeviceClass.RUNNING,
         exists_fn=lambda vm: vm["status"] != "unknown",
         is_on_fn=lambda vm: vm["status"] == "running",
+    ),
+    SernuvioBinarySensorDescription(
+        kind=GAME,
+        key="running",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        exists_fn=lambda game: game["status"] != "unknown",
+        is_on_fn=lambda game: game["status"] == "running",
+        attributes_fn=lambda game: {"address": game_address(game)},
+    ),
+    SernuvioBinarySensorDescription(
+        kind=GAME,
+        key="problem",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        exists_fn=lambda game: game["status"] != "unknown",
+        # "failed" is a game that crashed several times in a row
+        is_on_fn=lambda game: (
+            game["status"] == "failed" or (game["job"] or {}).get("state") == "failed"
+        ),
+        attributes_fn=lambda game: {"error": (game["job"] or {}).get("error") or None},
     ),
 )
 

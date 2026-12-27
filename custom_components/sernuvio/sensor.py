@@ -22,9 +22,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.util import dt as dt_util
 
-from .const import CONTAINER, PANEL, SERVER, VM, WEBSITE
+from .const import CONTAINER, GAME, PANEL, SERVER, VM, WEBSITE
 from .coordinator import Item, SernuvioConfigEntry
-from .entity import SernuvioDescription, SernuvioEntity, async_add_described
+from .entity import SernuvioDescription, SernuvioEntity, async_add_described, is_busy
 
 PARALLEL_UPDATES = 0
 
@@ -39,6 +39,7 @@ CONTAINER_STATES = [
     "running",
 ]
 VM_STATES = ["error", "frozen", "missing", "running", "stopped"]
+GAME_STATES = ["busy", "failed", "running", "starting", "stopped", "stopping"]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -59,6 +60,11 @@ def _time(value: str | None, zone: tzinfo) -> datetime | None:
     if parsed is None:
         return None
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=zone)
+
+
+def _game_state(game: Item) -> str | None:
+    """Return the state, with a running installation or update first."""
+    return "busy" if is_busy(game) else _one_of(game["status"], GAME_STATES)
 
 
 def _one_of(value: str, options: list[str]) -> str | None:
@@ -332,6 +338,34 @@ DESCRIPTIONS = (
         translation_key="disk",
         exists_fn=lambda vm: vm.get("disk_used"),
         value_fn=lambda vm, zone: vm["disk_used"],
+        **_gigabytes(),
+    ),
+    SernuvioSensorDescription(
+        kind=GAME,
+        key="state",
+        translation_key="game_state",
+        device_class=SensorDeviceClass.ENUM,
+        options=GAME_STATES,
+        exists_fn=lambda game: game["status"] != "unknown",
+        value_fn=lambda game, zone: _game_state(game),
+        attributes_fn=lambda game: {
+            "percent": (game["job"] or {}).get("percent") if is_busy(game) else None
+        },
+    ),
+    SernuvioSensorDescription(
+        kind=GAME,
+        key="memory_used",
+        translation_key="memory",
+        exists_fn=lambda game: game["status"] != "unknown",
+        value_fn=lambda game, zone: game["memory_used"] or 0,
+        **_gigabytes(),
+    ),
+    SernuvioSensorDescription(
+        kind=GAME,
+        key="disk_used",
+        translation_key="disk",
+        exists_fn=lambda game: game["disk_used"],
+        value_fn=lambda game, zone: game["disk_used"],
         **_gigabytes(),
     ),
 )

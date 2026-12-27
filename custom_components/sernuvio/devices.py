@@ -5,7 +5,8 @@ Panel
 │   ├── Website
 │   │   └── its container
 │   ├── containers without a website, like those of game servers
-│   └── Virtual machine
+│   ├── Virtual machine
+│   └── Game server (SteamCMD)
 """
 
 from typing import Any
@@ -14,7 +15,7 @@ from homeassistant.const import CONF_URL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 
-from .const import CONTAINER, DOMAIN, LOCAL_SERVER, PANEL, SERVER, VM, WEBSITE
+from .const import CONTAINER, DOMAIN, GAME, LOCAL_SERVER, PANEL, SERVER, VM, WEBSITE
 from .coordinator import Item, SernuvioCoordinator
 
 MANUFACTURER = "Sernuvio"
@@ -106,6 +107,16 @@ def async_update_devices(hass: HomeAssistant, coordinator: SernuvioCoordinator) 
             model_id=vm["image"],
             hw_version=f"{vm['cpu']} CPU, {vm['memory_mb']} MB, {vm['disk_gb']} GB",
             configuration_url=f"{url}/vms/{key}",
+        )
+    for key, game in (data[GAME] or {}).items():
+        add(
+            GAME,
+            key,
+            local,
+            name=game["name"],
+            model="Game server",
+            model_id=game["game_name"],
+            configuration_url=f"{url}/steam/{key}",
         )
 
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):

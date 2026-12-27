@@ -23,6 +23,16 @@ class SernuvioDescription(EntityDescription):
     exists_fn: Callable[[Item], Any] = lambda item: True
 
 
+def is_busy(item: Item) -> bool:
+    """Return whether the panel is installing or updating it."""
+    return (item["job"] or {}).get("state") == "running"
+
+
+def game_address(game: Item) -> str | None:
+    """Return what players enter to join."""
+    return f"{game['address']}:{game['port']}" if game["address"] and game["port"] else None
+
+
 class SernuvioEntity(CoordinatorEntity[SernuvioCoordinator]):
     """An entity of a device of the panel."""
 

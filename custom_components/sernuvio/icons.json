@@ -71,6 +71,9 @@
       },
       "token_expires": {
         "default": "mdi:key-alert"
+      },
+      "game_state": {
+        "default": "mdi:controller"
       }
     },
     "switch": {

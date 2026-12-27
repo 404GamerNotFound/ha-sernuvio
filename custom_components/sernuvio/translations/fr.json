@@ -163,6 +163,17 @@
           "running": "En marche",
           "stopped": "Arrêtée"
         }
+      },
+      "game_state": {
+        "name": "État",
+        "state": {
+          "busy": "Installation ou mise à jour",
+          "failed": "Planté",
+          "running": "En marche",
+          "starting": "Démarre",
+          "stopped": "Arrêté",
+          "stopping": "S’arrête"
+        }
       }
     },
     "switch": {
@@ -179,6 +190,9 @@
     "button": {
       "backup": {
         "name": "Sauvegarder maintenant"
+      },
+      "update": {
+        "name": "Mettre à jour le jeu"
       }
     },
     "image": {

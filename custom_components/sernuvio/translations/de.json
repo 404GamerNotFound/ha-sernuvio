@@ -163,6 +163,17 @@
           "running": "Läuft",
           "stopped": "Gestoppt"
         }
+      },
+      "game_state": {
+        "name": "Zustand",
+        "state": {
+          "busy": "Wird installiert oder aktualisiert",
+          "failed": "Abgestürzt",
+          "running": "Läuft",
+          "starting": "Startet",
+          "stopped": "Aus",
+          "stopping": "Fährt herunter"
+        }
       }
     },
     "switch": {
@@ -179,6 +190,9 @@
     "button": {
       "backup": {
         "name": "Jetzt sichern"
+      },
+      "update": {
+        "name": "Spiel aktualisieren"
       }
     },
     "image": {

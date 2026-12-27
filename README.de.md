@@ -2,7 +2,7 @@
 
 <img src="custom_components/sernuvio/brand/icon.png" alt="" width="96" align="right">
 
-Dein Hosting-Panel [Sernuvio](https://sernuvio.de) in Home Assistant: Server, Webseiten, Docker-Container und virtuelle Maschinen ansehen und schalten.
+Dein Hosting-Panel [Sernuvio](https://sernuvio.de) in Home Assistant: Server, Webseiten, Docker-Container, virtuelle Maschinen und Spieleserver ansehen und schalten.
 
 🇬🇧 [English](README.md)
 
@@ -27,10 +27,11 @@ Sernuvio-Panel
     ├── Webseite
     │   └── ihr Docker-Container
     ├── andere Container, etwa Spieleserver
-    └── Virtuelle Maschine
+    ├── Virtuelle Maschine
+    └── Spieleserver (SteamCMD)
 ```
 
-Jede Webseite, jeder Container und jede virtuelle Maschine ist ein eigenes Gerät. So lassen sie sich einem Bereich zuordnen, in Automationen benutzen oder abschalten. Neue erscheinen von selbst, gelöschte verschwinden.
+Jede Webseite, jeder Container, jede virtuelle Maschine und jeder Spieleserver ist ein eigenes Gerät. So lassen sie sich einem Bereich zuordnen, in Automationen benutzen oder abschalten. Neue erscheinen von selbst, gelöschte verschwinden.
 
 | Gerät | Zu sehen | Mit einem Schlüssel, der ändern darf |
 |---|---|---|
@@ -39,15 +40,17 @@ Jede Webseite, jeder Container und jede virtuelle Maschine ist ein eigenes Gerä
 | Webseite | erreichbar, Problem, Antwortzeit, Verfügbarkeit über 30 Tage, Zugriffe heute, Traffic im Monat, Ablauf des Zertifikats, letzte Sicherung, PHP-Version, WordPress-Updates, Vorschaubild | Wartungsmodus, jetzt sichern, Erreichbarkeit überwachen |
 | Container | läuft, Zustand, CPU, Arbeitsspeicher | starten, stoppen, neu starten |
 | Virtuelle Maschine | läuft, Zustand, Arbeitsspeicher, Festplatte | starten, herunterfahren, neu starten |
+| Spieleserver | läuft, Zustand (auch „Abgestürzt“ und „Wird installiert oder aktualisiert“), Problem, Arbeitsspeicher, Festplatte, Adresse für Mitspieler | starten, stoppen, neu starten, Spiel aktualisieren |
 
 Was erscheint, hängt vom Konto des Schlüssels ab. Administratoren sehen alles, Kunden nur ihre eigenen Webseiten, Container und virtuellen Maschinen und keine Server.
 
-**Container und der Verbrauch virtueller Maschinen brauchen ein Panel, das neuer ist als 0.27.0.** Alles andere geht ab 0.26.0.
+**Container und der Verbrauch virtueller Maschinen brauchen ein Panel ab 0.28.0, Spieleserver eins ab 0.29.0.** Gemeint sind Spieleserver, die mit SteamCMD installiert sind; die von Pterodactyl erscheinen als Container. Alles andere geht ab 0.26.0.
 
 ## Gut zu wissen
 
 - Das Panel wird einmal in der Minute gefragt. Statistiken folgen alle 5 Minuten, Sicherungen und Wartungsmodus alle 15, Zertifikate alle 30.
-- Wer einen Container oder eine virtuelle Maschine ausschaltet, hält sie wirklich an. Besucher der Webseite sehen dann einen Fehler.
+- Wer einen Container, eine virtuelle Maschine oder einen Spieleserver ausschaltet, hält sie wirklich an. Besucher der Webseite sehen dann einen Fehler, Mitspieler verlieren die Verbindung.
+- Während ein Spiel installiert oder aktualisiert wird, sind Schalter und Knöpfe dazu nicht verfügbar.
 - Bekommt das Panel ein neues Zertifikat oder läuft der Schlüssel ab, bittet Home Assistant darum, die Verbindung zu prüfen.
 - Dürfen sich Administratoren nur aus bestimmten Netzen anmelden, muss die Adresse von Home Assistant dazugehören.
 - Der API-Schlüssel liegt in Home Assistant und damit auch in dessen Sicherungen. Im Panel lässt er sich jederzeit löschen.

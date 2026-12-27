@@ -9,9 +9,9 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONTAINER, VM, WEBSITE
+from .const import CONTAINER, GAME, VM, WEBSITE
 from .coordinator import Item, SernuvioConfigEntry
-from .entity import SernuvioDescription, SernuvioEntity, async_add_described
+from .entity import SernuvioDescription, SernuvioEntity, async_add_described, is_busy
 
 PARALLEL_UPDATES = 1
 
@@ -66,6 +66,15 @@ DESCRIPTIONS = (
         exists_fn=lambda vm: vm["status"] in ("running", "stopped", "frozen"),
         is_on_fn=lambda vm: vm["status"] == "running",
         request_fn=lambda vm, on: (f"/vms/{vm['id']}/{'start' if on else 'stop'}", None),
+    ),
+    SernuvioSwitchDescription(
+        kind=GAME,
+        key="power",
+        translation_key="power",
+        # While the game is being updated, the panel takes no other orders
+        exists_fn=lambda game: game["installed"] and not is_busy(game),
+        is_on_fn=lambda game: game["status"] in ("running", "starting"),
+        request_fn=lambda game, on: (f"/steam/{game['id']}/{'start' if on else 'stop'}", None),
     ),
 )
 

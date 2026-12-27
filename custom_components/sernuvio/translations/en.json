@@ -163,6 +163,17 @@
           "running": "Running",
           "stopped": "Stopped"
         }
+      },
+      "game_state": {
+        "name": "State",
+        "state": {
+          "busy": "Installing or updating",
+          "failed": "Crashed",
+          "running": "Running",
+          "starting": "Starting",
+          "stopped": "Stopped",
+          "stopping": "Stopping"
+        }
       }
     },
     "switch": {
@@ -179,6 +190,9 @@
     "button": {
       "backup": {
         "name": "Back up now"
+      },
+      "update": {
+        "name": "Update game"
       }
     },
     "image": {

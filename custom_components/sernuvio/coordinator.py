@@ -27,6 +27,7 @@ from .const import (
     DETAIL_INTERVALS,
     DETAIL_TIMEOUT,
     DOMAIN,
+    GAME,
     LOCAL_SERVER,
     MAX_DETAILS_PER_POLL,
     PANEL,
@@ -89,13 +90,14 @@ class SernuvioCoordinator(DataUpdateCoordinator[SernuvioData]):
 
         await self._async_set_timezone(me.get("timezone"))
         admin = me["role"] in ("admin", "cluster_admin")
-        vms_enabled = me.get("features", {}).get("vms", False)
-        alerts, servers, updates, containers, vms, wordpress, _ = await asyncio.gather(
+        features = me.get("features", {})
+        alerts, servers, updates, containers, vms, games, wordpress, _ = await asyncio.gather(
             self._optional("/alerts"),
             self._optional("/servers", admin),
             self._optional("/server/updates", admin),
             self._optional("/containers"),
-            self._optional("/vms", vms_enabled),
+            self._optional("/vms", features.get("vms", False)),
+            self._optional("/steam", features.get("steam", False)),
             self._optional("/wordpress"),
             self._async_update_details(websites),
         )
@@ -119,6 +121,7 @@ class SernuvioCoordinator(DataUpdateCoordinator[SernuvioData]):
             WEBSITE: websites,
             CONTAINER: _by_key(containers, lambda container: container["id"]),
             VM: _by_key(vms, lambda vm: str(vm["id"])),
+            GAME: _by_key(games, lambda game: str(game["id"])),
         }
 
     async def _optional(self, path: str, wanted: bool = True) -> Any:

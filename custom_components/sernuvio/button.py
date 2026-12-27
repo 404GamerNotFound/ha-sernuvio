@@ -11,9 +11,9 @@ from homeassistant.components.button import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONTAINER, VM, WEBSITE
+from .const import CONTAINER, GAME, VM, WEBSITE
 from .coordinator import Item, SernuvioConfigEntry
-from .entity import SernuvioDescription, SernuvioEntity, async_add_described
+from .entity import SernuvioDescription, SernuvioEntity, async_add_described, is_busy
 
 PARALLEL_UPDATES = 1
 
@@ -46,6 +46,21 @@ DESCRIPTIONS = (
         device_class=ButtonDeviceClass.RESTART,
         exists_fn=lambda vm: vm["status"] == "running",
         path_fn=lambda vm: f"/vms/{vm['id']}/restart",
+    ),
+    SernuvioButtonDescription(
+        kind=GAME,
+        key="restart",
+        device_class=ButtonDeviceClass.RESTART,
+        exists_fn=lambda game: game["status"] == "running" and not is_busy(game),
+        path_fn=lambda game: f"/steam/{game['id']}/restart",
+    ),
+    SernuvioButtonDescription(
+        kind=GAME,
+        key="update",
+        translation_key="update",
+        device_class=ButtonDeviceClass.UPDATE,
+        exists_fn=lambda game: game["status"] != "unknown" and not is_busy(game),
+        path_fn=lambda game: f"/steam/{game['id']}/update",
     ),
 )
 

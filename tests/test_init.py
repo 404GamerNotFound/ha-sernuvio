@@ -65,7 +65,7 @@ async def test_devices(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     assert parent("website", "5") == node
     assert parent("container", "website-3") == device(hass, loaded, "website", "3").id
     assert parent("container", "minecraft") == main
-    assert parent("vm", "7") == main
+    assert parent("vm", "7") == parent("game", "2") == main
     assert device(hass, loaded, "container", "website-3").name == "Memos (shop.example.com)"
     assert device(hass, loaded, "panel", "panel").sw_version == "0.28.0"
 
@@ -103,6 +103,10 @@ async def test_states(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
         ("off", "binary_sensor", "container", "minecraft", "running"),
         ("1.0", "sensor", "vm", "7", "memory_used"),
         ("on", "switch", "vm", "7", "power"),
+        ("running", "sensor", "game", "2", "state"),
+        ("2.0", "sensor", "game", "2", "memory_used"),
+        ("off", "binary_sensor", "game", "2", "problem"),
+        ("on", "switch", "game", "2", "power"),
     ):
         assert state(hass, loaded, *where) == expected, where
     # Not for this device
@@ -139,6 +143,8 @@ async def test_actions(hass: HomeAssistant, panel: FakePanel, loaded: MockConfig
     await call("button", "press", "vm", "7", "restart")
     await call("button", "press", "container", "website-3", "restart")
     await call("button", "press", "website", "5", "backup")
+    await call("switch", "turn_off", "game", "2", "power")
+    await call("button", "press", "game", "2", "update")
     assert panel.posts() == [
         ("/websites/3/maintenance", {"enabled": True}),
         ("/websites/3/docker/stop", {}),
@@ -146,6 +152,8 @@ async def test_actions(hass: HomeAssistant, panel: FakePanel, loaded: MockConfig
         ("/vms/7/restart", {}),
         ("/websites/3/docker/restart", {}),
         ("/websites/5/backups", {}),
+        ("/steam/2/stop", {}),
+        ("/steam/2/update", {}),
     ]
 
     panel.errors["/vms/7/stop"] = (409, "rejected")
@@ -188,7 +196,9 @@ async def test_customer_on_old_panel(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert not {"/servers", "/server/updates", "/vms"} & {path for _, path, _ in panel.requests}
+    assert not {"/servers", "/server/updates", "/vms", "/steam"} & {
+        path for _, path, _ in panel.requests
+    }
     assert (
         device(hass, entry, "website", "3").via_device_id
         == device(hass, entry, "panel", "panel").id
@@ -228,6 +238,21 @@ async def test_part_fails(hass: HomeAssistant, panel: FakePanel, loaded: MockCon
     await refresh(hass, loaded)
     assert state(hass, loaded, "sensor", "website", "3", "status") == STATE_UNAVAILABLE
     assert device(hass, loaded, "website", "3")
+
+
+async def test_game_server(hass: HomeAssistant, panel: FakePanel, loaded: MockConfigEntry) -> None:
+    """An update locks the controls, a crash is a problem."""
+    game = panel.answers["/steam"][0]
+    game["job"] = {"action": "update", "state": "running", "error": "", "percent": 40, "at": 1}
+    await refresh(hass, loaded)
+    assert state(hass, loaded, "sensor", "game", "2", "state") == "busy"
+    assert state(hass, loaded, "switch", "game", "2", "power") == STATE_UNAVAILABLE
+    game |= {"job": None, "status": "failed", "memory_used": None}
+    await refresh(hass, loaded)
+    assert state(hass, loaded, "sensor", "game", "2", "state") == "failed"
+    assert state(hass, loaded, "sensor", "game", "2", "memory_used") == "0.0"
+    assert state(hass, loaded, "binary_sensor", "game", "2", "problem") == "on"
+    assert state(hass, loaded, "switch", "game", "2", "power") == "off"
 
 
 async def test_many_websites(
@@ -284,7 +309,17 @@ async def test_unreachable(hass: HomeAssistant, panel: FakePanel, entry: MockCon
 async def test_diagnostics(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     """Nothing in the diagnostics names anyone."""
     text = json.dumps(await async_get_config_entry_diagnostics(hass, loaded))
-    for secret in ("example.com", "svt_", "Ada", "10.8.0", "Shop", "node2", "minecraft"):
+    for secret in (
+        "example.com",
+        "svt_",
+        "Ada",
+        "10.8.0",
+        "Shop",
+        "node2",
+        "minecraft",
+        "Vikings",
+        "203.0.113",
+    ):
         assert secret not in text, secret
     assert "running" in text
 

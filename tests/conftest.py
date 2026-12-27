@@ -101,7 +101,7 @@ ANSWERS: dict[str, Any] = {
         },
         "version": "0.28.0",
         "timezone": "Europe/Berlin",
-        "features": {"vms": True},
+        "features": {"vms": True, "steam": True},
     },
     "/websites": [
         website(3, "Shop", "shop.example.com", screenshot=1798365600),
@@ -174,6 +174,27 @@ ANSWERS: dict[str, Any] = {
             "ports": [],
             "snapshots": [],
             "created_at": "2026-12-26 10:00:00",
+        }
+    ],
+    "/steam": [
+        {
+            "id": 2,
+            "name": "Vikings",
+            "game": "valheim",
+            "game_name": "Valheim",
+            "status": "running",
+            "installed": True,
+            "address": "203.0.113.5",
+            "port": 2456,
+            "ports": ["2456/udp", "2457/udp"],
+            "job": None,
+            "memory_mb": 4096,
+            "cpu": 0,
+            "memory_used": 2 * 1024**3,
+            "disk_used": 3 * 1024**3,
+            "since": "2026-12-27T09:00:00+00:00",
+            "updated": "2026-12-27T09:00:00+00:00",
+            "restarts": 0,
         }
     ],
     "/wordpress": {

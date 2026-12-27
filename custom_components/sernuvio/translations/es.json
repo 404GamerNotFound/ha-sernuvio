@@ -163,6 +163,17 @@
           "running": "En marcha",
           "stopped": "Detenida"
         }
+      },
+      "game_state": {
+        "name": "Estado",
+        "state": {
+          "busy": "Instalando o actualizando",
+          "failed": "Ha fallado",
+          "running": "En marcha",
+          "starting": "Iniciando",
+          "stopped": "Detenido",
+          "stopping": "Deteniendo"
+        }
       }
     },
     "switch": {
@@ -179,6 +190,9 @@
     "button": {
       "backup": {
         "name": "Crear copia ahora"
+      },
+      "update": {
+        "name": "Actualizar el juego"
       }
     },
     "image": {
