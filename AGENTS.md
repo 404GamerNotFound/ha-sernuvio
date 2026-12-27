@@ -22,5 +22,5 @@ Integration für Home Assistant (`custom_components/sernuvio`). Spricht nur die 
 
 ## Tests und Release
 
-`pip install pytest-homeassistant-custom-component ruff`, dann `ruff check . && pytest -q`. Die Tests sprechen über echtes HTTPS mit einem nachgebauten Panel.
+`pip install pytest-homeassistant-custom-component ruff`, dann `ruff check . && pytest -q`. Scheitert alles an `habluetooth`, dessen Version aus `homeassistant/package_constraints.txt` nehmen. Die Tests sprechen über echtes HTTPS mit einem nachgebauten Panel.
 Version in `manifest.json`, Eintrag in `CHANGELOG.md`, dann GitHub-Release `vX.Y.Z`.
