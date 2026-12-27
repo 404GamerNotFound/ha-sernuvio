@@ -1,26 +1,26 @@
 # AGENTS.md – ha-sernuvio
 
-Integration für Home Assistant (`custom_components/sernuvio`). Spricht nur die REST-API des Panels (`/api/v1`, dort `docs/api.md`) mit einem von Hand angelegten Schlüssel.
+Home Assistant integration (`custom_components/sernuvio`). It communicates only with the panel's REST API (`/api/v1`, documented in the panel's `docs/api.md`) using a manually created API key.
 
-| Datei | Aufgabe |
+| File | Responsibility |
 |---|---|
-| `api.py` | HTTP, Fehlerarten, Fingerabdruck des Zertifikats |
-| `coordinator.py` | **Einziger** Ort, der abfragt. Jede Minute die Listen, die Einzelheiten je Webseite verteilt über die Abfragen |
-| `devices.py` | Geräte und wer unter wem hängt; entfernt, was es nicht mehr gibt |
-| `entity.py` | Gemeinsame Basis; `async_add_described` legt Entitäten auch später noch an |
-| `sensor.py` … | Nur Beschreibungen: `exists_fn` (gibt es das hier?) und `value_fn` |
+| `api.py` | HTTP, error types, certificate fingerprint |
+| `coordinator.py` | **Only** place that polls. Fetches lists every minute, spreading website details over polling cycles |
+| `devices.py` | Devices and parent relationships; removes devices that no longer exist |
+| `entity.py` | Shared base; `async_add_described` also creates entities later |
+| `sensor.py` … | Descriptions only: `exists_fn` (does it exist here?) and `value_fn` |
 
-## Regeln
+## Rules
 
-- **`unique_id` und Geräte-Kennungen nie ändern**: `<entry_id>_<art>_<schlüssel>_<key>`.
-- `None` statt einer Liste heißt „gerade nicht zu erfahren“, nicht „keine“. Dann wird nichts gelöscht.
-- Was ein altes Panel, ein Kunde oder ein Paket nicht kennt, darf nur die eine Angabe kosten.
-- Der Schlüssel geht erst hinaus, wenn das Zertifikat bestätigt ist, und folgt keiner Umleitung.
-- Zeiten ohne Zone sind Ortszeit des Servers (`timezone` aus `/me`).
-- Neue Texte in allen vier Sprachen, neue Felder mit Namen oder Adressen in `diagnostics.py` schwärzen (Tests prüfen beides).
-- Keine echten Hostnamen, Adressen oder Schlüssel: Das Repository ist öffentlich.
+- **Never change `unique_id` or device identifiers**: `<entry_id>_<art>_<schlüssel>_<key>` (the existing identifier format).
+- `None` instead of a list means “temporarily unavailable”, not “empty”. Do not delete anything in this case.
+- Features unknown to an older panel, customer account or package must only affect the corresponding field.
+- Send the API key only after the certificate is confirmed; never follow redirects.
+- Times without a zone use the server's local time (`timezone` from `/me`).
+- Add new strings in all four languages. Redact new fields containing names or addresses in `diagnostics.py`. Tests check both.
+- Never include real hostnames, addresses or API keys: the repository is public.
 
-## Tests und Release
+## Tests and releases
 
-`pip install pytest-homeassistant-custom-component ruff`, dann `ruff check . && pytest -q`. Scheitert alles an `habluetooth`, dessen Version aus `homeassistant/package_constraints.txt` nehmen. Die Tests sprechen über echtes HTTPS mit einem nachgebauten Panel.
-Version in `manifest.json`, Eintrag in `CHANGELOG.md`, dann GitHub-Release `vX.Y.Z`.
+Run `pip install pytest-homeassistant-custom-component ruff`, then `ruff check . && pytest -q`. If tests fail because of `habluetooth`, use the version from `homeassistant/package_constraints.txt`. Tests use real HTTPS with a simulated panel.
+Update the version in `manifest.json`, add a `CHANGELOG.md` entry, and publish a GitHub release `vX.Y.Z` after the validation workflow passes.

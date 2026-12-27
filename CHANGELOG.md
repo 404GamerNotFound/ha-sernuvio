@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Updated English installation and configuration documentation for Home Assistant Marketplace and legacy HACS.
+- Kept the optional German guide aligned and translated contributor instructions into English.
+- No changes to integration behavior, device identifiers or existing translations.
+
 ## 1.1.0
 
 - Game servers installed with SteamCMD: running, state, problem, memory and disk; start, stop, restart and update. Needs panel 0.29.0.

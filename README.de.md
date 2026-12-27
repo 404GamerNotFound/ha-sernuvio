@@ -8,16 +8,26 @@ Dein Hosting-Panel [Sernuvio](https://sernuvio.de) in Home Assistant: Server, We
 
 > **Frühe Version.** Getestet gegen eine lokale Kopie des Panels, noch nicht gegen einen Server im Alltag. Fehler bitte unter [Issues](https://github.com/404GamerNotFound/ha-sernuvio/issues) melden.
 
+## Voraussetzungen
+
+- Home Assistant 2026.10 oder neuer.
+- Ein erreichbares Sernuvio-Panel ab Version 0.26.0 (je nach Funktion neuer).
+- Ein API-Schlüssel des Panels.
+
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 [![In Home Assistant öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=404GamerNotFound&repository=ha-sernuvio&category=integration)
 
-1. Den Link oben öffnen oder `404GamerNotFound/ha-sernuvio` als eigenes Repository vom Typ *Integration* hinzufügen. **Sernuvio** installieren und Home Assistant neu starten.
-2. Im Panel unter **Mein Konto → API-Schlüssel** einen Schlüssel anlegen. *Nur lesen* genügt zum Ansehen, *Lesen und ändern* bringt Schalter und Knöpfe dazu.
-3. In Home Assistant **Einstellungen → Geräte & Dienste → Integration hinzufügen → Sernuvio** öffnen, Adresse des Panels und Schlüssel eintragen.
-4. Benutzt das Panel sein selbst ausgestelltes Zertifikat, zeigt Home Assistant dessen Fingerabdruck. Vergleiche ihn mit der Ausgabe von `sudo sernuvio-panel-cert --fingerprint` auf dem Server. Danach wird nur noch dieses Zertifikat angenommen.
+1. Den Link öffnen, um Sernuvio über den Home Assistant Marketplace (ab 2026.11) oder HACS (2026.10) zu installieren. Wenn die Integration noch nicht im Standardkatalog enthalten ist, `404GamerNotFound/ha-sernuvio` als eigenes Repository vom Typ **Integration** hinzufügen.
+2. **Sernuvio** installieren und Home Assistant neu starten.
+<!-- ha-marketplace:exclude-end -->
 
-Benötigt Home Assistant 2026.10 oder neuer.
+## Konfiguration
+
+1. Im Panel unter **Mein Konto → API-Schlüssel** einen Schlüssel anlegen. *Nur lesen* genügt zum Ansehen, *Lesen und ändern* bringt Schalter und Knöpfe dazu.
+2. In Home Assistant **Einstellungen → Geräte & Dienste → Integration hinzufügen → Sernuvio** öffnen, Adresse des Panels und Schlüssel eintragen.
+3. Benutzt das Panel sein selbst ausgestelltes Zertifikat, zeigt Home Assistant dessen Fingerabdruck. Vergleiche ihn vor der Bestätigung mit der Ausgabe von `sudo sernuvio-panel-cert --fingerprint` auf dem Server. Danach wird nur noch dieses Zertifikat angenommen.
 
 ## Geräte
 
