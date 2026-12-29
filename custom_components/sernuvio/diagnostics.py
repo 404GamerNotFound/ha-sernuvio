@@ -11,16 +11,24 @@ TO_REDACT = {
     "address",
     "aliases",
     "container",
+    "databases",
     "detail",
     "domain",
     "domains",
     "email",
+    "error",
     "hosting_server",
     # Containers of others go by their name
     "id",
+    # May name a private registry
+    "image",
     "ips",
+    # Alerts about a mailbox carry its address
+    "key",
     "last_error",
     "name",
+    # The user ID of a customer; "id" matches only the exact key
+    "owner_id",
     "path",
     "problems",
     "public_ip",

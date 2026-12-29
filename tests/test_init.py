@@ -306,8 +306,19 @@ async def test_unreachable(hass: HomeAssistant, panel: FakePanel, entry: MockCon
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
 
-async def test_diagnostics(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+async def test_diagnostics(hass: HomeAssistant, panel: FakePanel, loaded: MockConfigEntry) -> None:
     """Nothing in the diagnostics names anyone."""
+    panel.answers["/websites"][0]["owner_id"] = 987654
+    panel.answers["/alerts"][0]["key"] = "quota:mailbox.grace@example.org"
+    panel.answers["/containers"][0]["image"] = "registry.example.net/private:1"
+    panel.answers["/vms"][0]["job"] = {"action": "start", "state": "failed", "error": "No kvm-host"}
+    panel.answers["/websites/3/backups"]["backups"][0]["databases"] = ["shop_orders"]
+    loaded.runtime_data._details.clear()
+    await refresh(hass, loaded)
+    data = loaded.runtime_data.data
+    assert data["website"]["3"]["owner_id"] == 987654
+    assert data["website"]["3"]["backups"]["backups"][0]["databases"] == ["shop_orders"]
+
     text = json.dumps(await async_get_config_entry_diagnostics(hass, loaded))
     for secret in (
         "example.com",
@@ -319,6 +330,11 @@ async def test_diagnostics(hass: HomeAssistant, loaded: MockConfigEntry) -> None
         "minecraft",
         "Vikings",
         "203.0.113",
+        "987654",
+        "grace",
+        "registry",
+        "kvm-host",
+        "shop_orders",
     ):
         assert secret not in text, secret
     assert "running" in text

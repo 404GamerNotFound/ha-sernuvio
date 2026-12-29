@@ -17,7 +17,7 @@ Home Assistant integration (`custom_components/sernuvio`). It communicates only 
 - Features unknown to an older panel, customer account or package must only affect the corresponding field.
 - Send the API key only after the certificate is confirmed; never follow redirects.
 - Times without a zone use the server's local time (`timezone` from `/me`).
-- Add new strings in all four languages. Redact new fields containing names or addresses in `diagnostics.py`. Tests check both.
+- Add new strings in all four languages. Redact new fields containing names, addresses or user IDs in `diagnostics.py`; each key must be listed exactly (`id` does not cover `owner_id`). Tests check both.
 - Never include real hostnames, addresses or API keys: the repository is public.
 
 ## Tests and releases

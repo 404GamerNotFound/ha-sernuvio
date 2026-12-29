@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Diagnostics no longer contain the user IDs of website owners (`owner_id`). Alert keys, which can carry a mailbox address, database names, container images and error texts are redacted as well.
+
 ## 1.1.1
 
 - Updated English installation and configuration documentation for Home Assistant Marketplace and legacy HACS.
