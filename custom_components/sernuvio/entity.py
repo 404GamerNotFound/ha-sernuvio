@@ -79,11 +79,7 @@ def async_add_described[D: SernuvioDescription](
     def add() -> None:
         # What was removed may come back
         known.intersection_update(
-            {
-                entry
-                for entry in known
-                if (items := coordinator.data[entry[0]]) is None or entry[1] in items
-            }
+            {entry for entry in known if coordinator.item_known(entry[0], entry[1])}
         )
         new = []
         for description in descriptions:

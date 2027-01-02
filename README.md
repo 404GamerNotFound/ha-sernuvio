@@ -33,33 +33,39 @@ Watch and control your [Sernuvio](https://sernuvio.de) hosting panel from Home A
 
 ```
 Sernuvio panel
-└── Server (this one and those of the cluster)
-    ├── Website
-    │   └── its Docker container
-    ├── other containers, for example game servers
-    ├── Virtual machine
-    └── Game server (SteamCMD)
+├── Server (this one and those of the cluster)
+│   ├── Website
+│   │   ├── its Docker container
+│   │   └── scheduled tasks (cron)
+│   ├── other containers, for example game servers
+│   ├── Virtual machine
+│   └── Game server (SteamCMD)
+└── Mail domains
 ```
 
-Each website, container, virtual machine and game server is a device of its own, so you can put it in an area, use it in automations or disable it. New ones appear by themselves, deleted ones disappear.
+Each website, container, virtual machine, game server, scheduled task and mail domain is a device of its own, so you can put it in an area, use it in automations or disable it. New ones appear by themselves, deleted ones disappear.
 
 | Device | Shown | With a key that may change things |
 |---|---|---|
-| Panel | alerts, number of websites, expiry of the API key | |
-| Server | CPU, memory, disk, stopped services, pending updates, restart required; load, free space and running time are disabled at first | |
-| Website | online, problem, response time, availability over 30 days, requests today, traffic this month, certificate expiry, last backup, PHP version, WordPress updates, preview picture | maintenance mode, back up now, availability monitoring |
-| Container | running, state, CPU, memory | start, stop, restart |
+| Panel | alerts, website count, API key expiry, panel version, security audit counts and status | |
+| Server | CPU, memory, disk, services, pending updates, restart required, version; local network rates and protection (blocked IPs, Fail2ban, automatic security updates), system update status; load, free space and running time are disabled at first | check for system updates, install system updates (disabled by default) |
+| Website | online, problem, response time, availability, traffic, SSL status and days left, backup count and approximate size, missing backups, PHP, WordPress updates and security findings, malware scan, security status, cache and Git status, cron count, preview | maintenance mode, back up now, availability monitoring, renew certificate, WordPress smart updates and security scan, malware scan, purge cache, deploy from Git |
+| Container | running, state, CPU, memory usage and limit | start, stop, restart; update administrator-managed containers |
 | Virtual machine | running, state, memory, disk | start, shut down, restart |
-| Game server | running, state (also “crashed” and “installing or updating”), problem, memory, disk, address to join | start, stop, restart, update game |
+| Game server | running, state, problem, memory, disk, address to join, installation/update progress, installed, restarts, last update | start, stop, restart, update game |
+| Cron task | enabled, last status, problem, last run | run now |
+| Mail domain | mailbox count and aggregate storage used | |
 
-What you see depends on the account the key belongs to. Administrators see everything, customers only their own websites, containers and virtual machines, and no servers.
+What you see depends on the account the key belongs to. Administrators see everything, customers only resources that their account is permitted to access, and no servers.
 
-**Containers and the usage of virtual machines need a panel from 0.28.0 on, game servers from 0.29.0 on.** Game servers are those installed with SteamCMD; those of Pterodactyl appear as containers. Everything else works with 0.26.0 and later.
+**Containers and the usage of virtual machines need a panel from 0.28.0 on, game servers from 0.29.0 on.** Game servers are those installed with SteamCMD; those of Pterodactyl appear as containers. The additional entities in 1.2.0 depend on the corresponding REST endpoints and account permissions; unavailable features are omitted or become unavailable without deleting other devices.
 
 ## Good to know
 
-- The panel is asked once a minute. Statistics follow every 5 minutes, backups and maintenance mode every 15, certificates every 30.
+- The panel is asked once a minute. Statistics follow every 5 minutes, backups and maintenance mode every 15, certificates every 30. Cache, Git, malware, cron and security audit updates follow every 5 minutes. Website details are spread across polls for larger panels.
 - Turning off a container, a virtual machine or a game server really stops it. Visitors of the website then see an error, players lose the connection.
+- System update installation is disabled by default; enable the button in the entity registry only if you intend to use it. WordPress updates use the panel's smart update mode. Updates and deployments can interrupt service.
+- Backup sizes are estimates based on the panel's rounded size strings. Mail storage is unavailable if any mailbox measurement is missing. Network rates are provided only for the local server.
 - While a game is being installed or updated, its switch and buttons are unavailable.
 - If the panel gets a new certificate or the key expires, Home Assistant asks you to check the connection.
 - If administrators may only sign in from certain networks, the address of Home Assistant has to be one of them.

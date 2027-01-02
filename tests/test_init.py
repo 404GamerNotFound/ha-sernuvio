@@ -192,13 +192,22 @@ async def test_customer_on_old_panel(
     panel.answers["/me"] |= {"role": "user", "features": {"vms": False}}
     del panel.answers["/me"]["timezone"]
     del panel.answers["/containers"]
+    for path in list(panel.answers):
+        if path.endswith(("/malware", "/git", "/cache", "/cron")) or path == "/mail/domains":
+            del panel.answers[path]
     panel.errors["/websites/3/backups"] = (403, "forbidden")
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert not {"/servers", "/server/updates", "/vms", "/steam"} & {
-        path for _, path, _ in panel.requests
-    }
+    assert not {
+        "/servers",
+        "/server/updates",
+        "/vms",
+        "/steam",
+        "/security-audit",
+        "/server/protection",
+        "/server/history",
+    } & {path for _, path, _ in panel.requests}
     assert (
         device(hass, entry, "website", "3").via_device_id
         == device(hass, entry, "panel", "panel").id
@@ -270,7 +279,7 @@ async def test_many_websites(
         return sum(1 for _, path, _ in panel.requests if path.count("/") == 3)
 
     assert details() == 3
-    for expected in (6, 8, 8):
+    for expected in (6, 9, 12, 15, 16, 16):
         await refresh(hass, entry)
         assert details() == expected
 
@@ -357,3 +366,149 @@ def test_translations() -> None:
     icons = json.loads((root / "icons.json").read_text())["entity"]
     for platform, entities in icons.items():
         assert set(entities) <= set(texts["en"]["entity"][platform]), platform
+
+
+async def test_extended_states(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    """The extended entities preserve zero, false and correct units."""
+    for expected, *where in (
+        ("red", "sensor", "panel", "panel", "security_status"),
+        ("1", "sensor", "panel", "panel", "security_high"),
+        ("2", "sensor", "server", "local", "blocked_ips"),
+        ("on", "binary_sensor", "server", "local", "fail2ban"),
+        ("on", "binary_sensor", "server", "local", "automatic_security_updates"),
+        ("2", "sensor", "server", "local", "running_services"),
+        ("0.28.0", "sensor", "server", "local", "server_version"),
+        ("green", "sensor", "website", "3", "security_status"),
+        ("35", "sensor", "website", "3", "certificate_days"),
+        ("valid", "sensor", "website", "3", "certificate_status"),
+        ("off", "binary_sensor", "website", "3", "certificate_problem"),
+        ("2", "sensor", "website", "3", "backup_count"),
+        ("2.0", "sensor", "website", "3", "backup_size"),
+        ("off", "binary_sensor", "website", "3", "backup_missing"),
+        ("1", "sensor", "website", "3", "malware_findings"),
+        ("on", "binary_sensor", "website", "3", "malware_detected"),
+        ("0", "sensor", "website", "5", "malware_findings"),
+        ("off", "binary_sensor", "website", "5", "malware_detected"),
+        ("off", "binary_sensor", "website", "3", "cache_enabled"),
+        ("0", "sensor", "website", "3", "git_behind"),
+        ("0", "sensor", "website", "5", "wordpress_high"),
+        ("ok", "sensor", "cron", "3_4", "cron_status"),
+        ("2026-12-27T02:00:00+00:00", "sensor", "cron", "3_4", "cron_last_run"),
+        ("on", "binary_sensor", "cron", "3_4", "cron_enabled"),
+        ("2", "sensor", "mail", "8", "mailbox_count"),
+        ("1.0", "sensor", "mail", "8", "mail_used"),
+        ("25.0", "sensor", "container", "website-3", "memory_percent"),
+        ("on", "binary_sensor", "game", "2", "game_installed"),
+    ):
+        assert state(hass, loaded, *where) == expected, where
+    network = loaded.runtime_data.data["server"]["local"]["network"]
+    assert network["net_rx"] == 1024
+    assert network["net_tx"] == 0
+    assert entity(hass, loaded, "sensor", "server", "local", "network_send")
+    assert entity(hass, loaded, "sensor", "server", "10.8.0.2", "network_send") is None
+    assert (
+        device(hass, loaded, "cron", "3_4").via_device_id == device(hass, loaded, "website", "3").id
+    )
+
+
+async def test_extended_actions(
+    hass: HomeAssistant, panel: FakePanel, loaded: MockConfigEntry
+) -> None:
+    """Only supported write actions are offered, and the payloads match the panel API."""
+    for kind, key, name in (
+        ("server", "local", "check_updates"),
+        ("website", "3", "renew_certificate"),
+        ("website", "3", "scan_malware"),
+        ("website", "5", "wordpress_scan"),
+        ("website", "5", "wordpress_update"),
+        ("website", "3", "purge_cache"),
+        ("website", "3", "git_pull"),
+        ("container", "container-42", "container_update"),
+        ("cron", "3_4", "cron_run"),
+    ):
+        await hass.services.async_call(
+            "button",
+            "press",
+            {"entity_id": entity(hass, loaded, "button", kind, key, name)},
+            blocking=True,
+        )
+    assert panel.posts() == [
+        ("/server/updates/check", {}),
+        ("/websites/3/certificate/renew", {}),
+        ("/websites/3/malware", {}),
+        ("/websites/5/wordpress", {"action": "wp-scan"}),
+        (
+            "/websites/5/wordpress",
+            {"action": "wp-update", "parts": ["core", "plugins", "themes"], "smart": True},
+        ),
+        ("/websites/3/cache/purge", {}),
+        ("/websites/3/git/pull", {}),
+        ("/containers/42/update", {}),
+        ("/websites/3/cron/4/run", {}),
+    ]
+    assert entity(hass, loaded, "button", "container", "website-3", "container_update") is None
+    assert entity(hass, loaded, "button", "container", "minecraft", "container_update") is None
+
+
+async def test_extended_unavailable(
+    hass: HomeAssistant, panel: FakePanel, loaded: MockConfigEntry
+) -> None:
+    """One failed partial list does not remove devices; confirmed empty lists do."""
+    cron_id = device(hass, loaded, "cron", "3_4").id
+    mail_id = device(hass, loaded, "mail", "8").id
+    panel.errors["/websites/3/cron"] = (409, "unavailable")
+    panel.answers["/mail/domains"] = None
+    loaded.runtime_data._details.clear()
+    await refresh(hass, loaded)
+    assert device(hass, loaded, "cron", "3_4").id == cron_id
+    assert device(hass, loaded, "mail", "8").id == mail_id
+    assert state(hass, loaded, "sensor", "cron", "3_4", "cron_status") == STATE_UNAVAILABLE
+    assert state(hass, loaded, "sensor", "cron", "5_4", "cron_status") == "ok"
+    assert state(hass, loaded, "sensor", "website", "3", "status") == "active"
+
+    panel.errors.clear()
+    panel.answers["/websites/3/cron"] = []
+    panel.answers["/mail/domains"] = []
+    loaded.runtime_data._details.clear()
+    await refresh(hass, loaded)
+    assert device(hass, loaded, "cron", "3_4") is None
+    assert device(hass, loaded, "mail", "8") is None
+    assert state(hass, loaded, "sensor", "website", "3", "cron_count") == "0"
+
+
+async def test_extension_missing_fields(
+    hass: HomeAssistant, panel: FakePanel, loaded: MockConfigEntry
+) -> None:
+    """No scan or mailbox usage must not be interpreted as clean or zero."""
+    panel.answers["/websites/3/malware"]["scanned_at"] = None
+    panel.answers["/mail/domains"][0]["accounts"][0]["used_bytes"] = None
+    panel.answers["/websites/3/certificate"]["own"] = True
+    panel.answers["/websites/3/git"]["busy"] = True
+    panel.answers["/steam"][0]["job"] = {"state": "running", "percent": 0, "action": "install"}
+    loaded.runtime_data._details.clear()
+    await refresh(hass, loaded)
+    for where in (
+        ("sensor", "website", "3", "malware_findings"),
+        ("sensor", "mail", "8", "mail_used"),
+        ("button", "website", "3", "renew_certificate"),
+        ("button", "website", "3", "git_pull"),
+    ):
+        assert state(hass, loaded, *where) == STATE_UNAVAILABLE
+    assert state(hass, loaded, "sensor", "game", "2", "game_progress") == "0"
+    assert state(hass, loaded, "sensor", "mail", "8", "mailbox_count") == "2"
+
+
+async def test_extended_diagnostics(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    """New responses do not leak addresses, commands, private URLs or paths."""
+    data = json.dumps(await async_get_config_entry_diagnostics(hass, loaded))
+    for value in (
+        "192.0.2.",
+        "private-mailbox",
+        "private message",
+        "private-repository",
+        "private-task-command",
+        "malicious.php",
+        "Nightly task",
+        "example.org",
+    ):
+        assert value not in data

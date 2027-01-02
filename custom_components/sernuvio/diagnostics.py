@@ -26,6 +26,16 @@ TO_REDACT = {
     # Alerts about a mailbox carry its address
     "key",
     "last_error",
+    "log",
+    "website_id",
+    "reason",
+    "target",
+    "ignore",
+    "ignore_base",
+    "forward_to",
+    "destination",
+    "vacation_subject",
+    "vacation_text",
     "name",
     # The user ID of a customer; "id" matches only the exact key
     "owner_id",

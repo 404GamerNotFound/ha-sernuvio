@@ -55,6 +55,9 @@
   "exceptions": {
     "action_failed": {
       "message": "The panel refused: {error}"
+    },
+    "action_unavailable": {
+      "message": "Action unavailable."
     }
   },
   "entity": {
@@ -74,6 +77,54 @@
       },
       "backup_running": {
         "name": "Backup running"
+      },
+      "fail2ban": {
+        "name": "Fail2ban running"
+      },
+      "automatic_security_updates": {
+        "name": "Automatic security updates"
+      },
+      "system_update_running": {
+        "name": "System update job running"
+      },
+      "last_upgrade_ok": {
+        "name": "Last system upgrade successful"
+      },
+      "https_enabled": {
+        "name": "HTTPS enabled"
+      },
+      "certificate_renewing": {
+        "name": "Certificate job running"
+      },
+      "malware_scanning": {
+        "name": "Malware scan running"
+      },
+      "git_deploying": {
+        "name": "Git deployment running"
+      },
+      "certificate_problem": {
+        "name": "Certificate problem"
+      },
+      "malware_detected": {
+        "name": "Malware detected"
+      },
+      "backup_missing": {
+        "name": "Backup files missing"
+      },
+      "wordpress_running": {
+        "name": "WordPress job running"
+      },
+      "cache_enabled": {
+        "name": "Page cache enabled"
+      },
+      "cron_enabled": {
+        "name": "Task enabled"
+      },
+      "cron_problem": {
+        "name": "Task problem"
+      },
+      "game_installed": {
+        "name": "Game installed"
       }
     },
     "sensor": {
@@ -174,6 +225,117 @@
           "stopped": "Stopped",
           "stopping": "Stopping"
         }
+      },
+      "panel_version": {
+        "name": "Panel version"
+      },
+      "security_status": {
+        "name": "Security status",
+        "state": {
+          "green": "Green",
+          "yellow": "Yellow",
+          "red": "Red"
+        }
+      },
+      "security_high": {
+        "name": "Critical security findings"
+      },
+      "security_medium": {
+        "name": "Medium security findings"
+      },
+      "security_low": {
+        "name": "Low security findings"
+      },
+      "server_version": {
+        "name": "Server version"
+      },
+      "network_receive": {
+        "name": "Network receive rate"
+      },
+      "network_send": {
+        "name": "Network send rate"
+      },
+      "blocked_ips": {
+        "name": "Blocked IP addresses"
+      },
+      "running_services": {
+        "name": "Running services"
+      },
+      "updates_checked": {
+        "name": "Last system update check"
+      },
+      "certificate_status": {
+        "name": "Certificate status",
+        "state": {
+          "none": "No certificate",
+          "valid": "Valid",
+          "expiring": "Expiring",
+          "expired": "Expired"
+        }
+      },
+      "certificate_days": {
+        "name": "Certificate days remaining"
+      },
+      "backup_count": {
+        "name": "Backup count"
+      },
+      "backup_size": {
+        "name": "Approximate backup size"
+      },
+      "malware_findings": {
+        "name": "Malware findings"
+      },
+      "malware_scanned": {
+        "name": "Last malware scan"
+      },
+      "wordpress_high": {
+        "name": "Critical WordPress findings"
+      },
+      "wordpress_scanned": {
+        "name": "Last WordPress scan"
+      },
+      "git_behind": {
+        "name": "Commits behind remote"
+      },
+      "git_deployed": {
+        "name": "Last Git deployment"
+      },
+      "cron_count": {
+        "name": "Scheduled tasks"
+      },
+      "cron_status": {
+        "name": "Task status",
+        "state": {
+          "never": "Never run",
+          "ok": "Successful",
+          "failed": "Failed",
+          "timeout": "Timed out",
+          "running": "Running"
+        }
+      },
+      "cron_last_run": {
+        "name": "Last task run"
+      },
+      "mailbox_count": {
+        "name": "Mailbox count"
+      },
+      "mail_used": {
+        "name": "Mail storage used"
+      },
+      "memory_limit": {
+        "name": "Memory limit"
+      },
+      "memory_percent": {
+        "name": "Memory utilization"
+      },
+      "game_progress": {
+        "name": "Installation or update progress"
+      },
+      "game_restarts": {
+        "name": "Game server restarts"
+      },
+      "game_updated": {
+        "name": "Last game update"
       }
     },
     "switch": {
@@ -193,6 +355,36 @@
       },
       "update": {
         "name": "Update game"
+      },
+      "check_updates": {
+        "name": "Check system updates"
+      },
+      "install_updates": {
+        "name": "Install system updates"
+      },
+      "renew_certificate": {
+        "name": "Renew certificate"
+      },
+      "scan_malware": {
+        "name": "Scan for malware"
+      },
+      "wordpress_scan": {
+        "name": "Scan WordPress security"
+      },
+      "wordpress_update": {
+        "name": "Install WordPress updates"
+      },
+      "purge_cache": {
+        "name": "Purge page cache"
+      },
+      "git_pull": {
+        "name": "Deploy from Git"
+      },
+      "container_update": {
+        "name": "Update container"
+      },
+      "cron_run": {
+        "name": "Run task now"
       }
     },
     "image": {

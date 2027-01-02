@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, tzinfo
+import re
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -14,6 +15,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    UnitOfDataRate,
     UnitOfInformation,
     UnitOfTime,
 )
@@ -22,7 +24,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.util import dt as dt_util
 
-from .const import CONTAINER, GAME, PANEL, SERVER, VM, WEBSITE
+from .const import CONTAINER, CRON, GAME, MAIL, PANEL, SERVER, VM, WEBSITE
 from .coordinator import Item, SernuvioConfigEntry
 from .entity import SernuvioDescription, SernuvioEntity, async_add_described, is_busy
 
@@ -96,6 +98,62 @@ def _gigabytes(**extra: Any) -> dict[str, Any]:
         **extra,
     }
 
+
+def _field(item: Item, part: str, field: str) -> Any:
+    """Get an optional field, keeping zero and false distinct from missing."""
+    return (item.get(part) or {}).get(field)
+
+
+def _backup_bytes(site: Item) -> int | None:
+    """Convert the panel's rounded binary sizes (German formatting) to approximate bytes."""
+    total = 0
+    units = ("B", "KB", "MB", "GB", "TB", "PB")
+    for backup in _field(site, "backups", "backups") or []:
+        if backup.get("exists") is False:
+            continue
+        match = re.fullmatch(r"([0-9.]+(?:,[0-9]+)?) (B|KB|MB|GB|TB|PB)", backup.get("size", ""))
+        if match is None:
+            return None
+        number, unit = match.groups()
+        # The API uses a comma decimal separator and a dot thousands separator.
+        total += round(float(number.replace(".", "").replace(",", ".")) * 1024 ** units.index(unit))
+    return total
+
+
+def _unix_time(value: int | None) -> datetime | None:
+    """Parse Unix timestamps reported by the panel."""
+    return datetime.fromtimestamp(value, UTC) if value else None
+
+
+def _wordpress_high(site: Item) -> int | None:
+    checks = _field(site, "wordpress", "checks")
+    if checks == []:
+        return 0
+    return sum(level == "high" for level in checks.values()) if isinstance(checks, dict) else None
+
+
+def _audit_state(panel: Item) -> str | None:
+    counts = panel.get("security_counts") or {}
+    if not all(key in counts for key in ("high", "medium")):
+        return None
+    return "red" if counts["high"] else "yellow" if counts["medium"] else "green"
+
+
+def _metric(kind: str, key: str, part: str, field: str, **kwargs: Any) -> SernuvioSensorDescription:
+    """Create a sensor for a possibly unsupported nested API field."""
+    return SernuvioSensorDescription(
+        kind=kind,
+        key=key,
+        translation_key=key,
+        exists_fn=lambda item: _field(item, part, field) is not None,
+        value_fn=lambda item, zone: _field(item, part, field),
+        **kwargs,
+    )
+
+
+SECURITY_STATES = ["green", "yellow", "red"]
+CERTIFICATE_STATES = ["none", "valid", "expiring", "expired"]
+CRON_STATES = ["never", "ok", "failed", "timeout", "running"]
 
 DESCRIPTIONS = (
     SernuvioSensorDescription(
@@ -367,6 +425,253 @@ DESCRIPTIONS = (
         exists_fn=lambda game: game["disk_used"],
         value_fn=lambda game, zone: game["disk_used"],
         **_gigabytes(),
+    ),
+    _metric(PANEL, "panel_version", "me", "version", entity_category=EntityCategory.DIAGNOSTIC),
+    SernuvioSensorDescription(
+        kind=PANEL,
+        key="security_status",
+        translation_key="security_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=SECURITY_STATES,
+        exists_fn=lambda panel: _audit_state(panel) is not None,
+        value_fn=lambda panel, zone: _audit_state(panel),
+    ),
+    _metric(
+        PANEL, "security_high", "security_counts", "high", state_class=SensorStateClass.MEASUREMENT
+    ),
+    _metric(
+        PANEL,
+        "security_medium",
+        "security_counts",
+        "medium",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    _metric(
+        PANEL, "security_low", "security_counts", "low", state_class=SensorStateClass.MEASUREMENT
+    ),
+    SernuvioSensorDescription(
+        kind=SERVER,
+        key="server_version",
+        translation_key="server_version",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        exists_fn=lambda server: bool(server.get("version")),
+        value_fn=lambda server, zone: server["version"],
+    ),
+    *(
+        _metric(
+            SERVER,
+            key,
+            "network",
+            field,
+            device_class=SensorDeviceClass.DATA_RATE,
+            native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
+            state_class=SensorStateClass.MEASUREMENT,
+        )
+        for key, field in (("network_receive", "net_rx"), ("network_send", "net_tx"))
+    ),
+    SernuvioSensorDescription(
+        kind=SERVER,
+        key="blocked_ips",
+        translation_key="blocked_ips",
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda server: _field(server, "protection", "ips") is not None,
+        value_fn=lambda server, zone: len(server["protection"]["ips"]),
+        attributes_fn=lambda server: {"ips": server["protection"]["ips"]},
+    ),
+    SernuvioSensorDescription(
+        kind=SERVER,
+        key="running_services",
+        translation_key="running_services",
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda server: server.get("state") == "current" and bool(server.get("services")),
+        value_fn=lambda server, zone: sum(service["running"] for service in server["services"]),
+        attributes_fn=lambda server: {
+            "running": [service["name"] for service in server["services"] if service["running"]],
+            "stopped": [
+                service["name"] for service in server["services"] if not service["running"]
+            ],
+        },
+    ),
+    SernuvioSensorDescription(
+        kind=SERVER,
+        key="updates_checked",
+        translation_key="updates_checked",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        exists_fn=lambda server: bool(_field(server, "updates", "checked_at")),
+        value_fn=lambda server, zone: _time(server["updates"]["checked_at"], zone),
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="security_status",
+        translation_key="security_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=SECURITY_STATES,
+        exists_fn=lambda site: site.get("security_light") is not None,
+        value_fn=lambda site, zone: _one_of(site["security_light"], SECURITY_STATES),
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="certificate_status",
+        translation_key="certificate_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=CERTIFICATE_STATES,
+        exists_fn=lambda site: _field(site, "certificate", "state") is not None,
+        value_fn=lambda site, zone: _one_of(site["certificate"]["state"], CERTIFICATE_STATES),
+    ),
+    _metric(
+        WEBSITE,
+        "certificate_days",
+        "certificate",
+        "days_left",
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="backup_count",
+        translation_key="backup_count",
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda site: _field(site, "backups", "backups") is not None,
+        value_fn=lambda site, zone: len(site["backups"]["backups"]),
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="backup_size",
+        translation_key="backup_size",
+        exists_fn=lambda site: _field(site, "backups", "backups") is not None,
+        value_fn=lambda site, zone: _backup_bytes(site),
+        **_gigabytes(),
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="malware_findings",
+        translation_key="malware_findings",
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda site: (
+            bool(_field(site, "malware", "scanned_at"))
+            and _field(site, "malware", "findings") is not None
+        ),
+        value_fn=lambda site, zone: site["malware"]["findings"],
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="malware_scanned",
+        translation_key="malware_scanned",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        exists_fn=lambda site: bool(_field(site, "malware", "scanned_at")),
+        value_fn=lambda site, zone: _unix_time(site["malware"]["scanned_at"]),
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="wordpress_high",
+        translation_key="wordpress_high",
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda site: _wordpress_high(site) is not None,
+        value_fn=lambda site, zone: _wordpress_high(site),
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="wordpress_scanned",
+        translation_key="wordpress_scanned",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        exists_fn=lambda site: bool(_field(site, "wordpress", "scanned_at")),
+        value_fn=lambda site, zone: _unix_time(site["wordpress"]["scanned_at"]),
+    ),
+    _metric(WEBSITE, "git_behind", "git", "behind", state_class=SensorStateClass.MEASUREMENT),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="git_deployed",
+        translation_key="git_deployed",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        exists_fn=lambda site: bool(_field(site, "git", "deployed_at")),
+        value_fn=lambda site, zone: _time(site["git"]["deployed_at"], zone),
+    ),
+    SernuvioSensorDescription(
+        kind=WEBSITE,
+        key="cron_count",
+        translation_key="cron_count",
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda site: site.get("cron") is not None,
+        value_fn=lambda site, zone: len(site["cron"]),
+    ),
+    SernuvioSensorDescription(
+        kind=CRON,
+        key="cron_status",
+        translation_key="cron_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=CRON_STATES,
+        exists_fn=lambda task: task.get("last_status") is not None,
+        value_fn=lambda task, zone: _one_of(task["last_status"] or "never", CRON_STATES),
+    ),
+    SernuvioSensorDescription(
+        kind=CRON,
+        key="cron_last_run",
+        translation_key="cron_last_run",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        exists_fn=lambda task: bool(task.get("last_run_at")),
+        value_fn=lambda task, zone: _time(task["last_run_at"], zone),
+    ),
+    SernuvioSensorDescription(
+        kind=MAIL,
+        key="mailbox_count",
+        translation_key="mailbox_count",
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda domain: domain.get("mailboxes") is not None,
+        value_fn=lambda domain, zone: domain["mailboxes"],
+    ),
+    SernuvioSensorDescription(
+        kind=MAIL,
+        key="mail_used",
+        translation_key="mail_used",
+        exists_fn=lambda domain: domain.get("used_bytes") is not None,
+        value_fn=lambda domain, zone: domain["used_bytes"],
+        **_gigabytes(),
+    ),
+    SernuvioSensorDescription(
+        kind=CONTAINER,
+        key="memory_limit",
+        translation_key="memory_limit",
+        exists_fn=lambda container: container.get("memory_limit") is not None,
+        value_fn=lambda container, zone: container["memory_limit"],
+        **_gigabytes(suggested_unit_of_measurement=UnitOfInformation.MEBIBYTES),
+    ),
+    SernuvioSensorDescription(
+        kind=CONTAINER,
+        key="memory_percent",
+        translation_key="memory_percent",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda container: (
+            container.get("memory_used") is not None and container.get("memory_limit")
+        ),
+        value_fn=lambda container, zone: _percent(
+            container["memory_used"], container["memory_limit"]
+        ),
+    ),
+    SernuvioSensorDescription(
+        kind=GAME,
+        key="game_progress",
+        translation_key="game_progress",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda game: is_busy(game) and _field(game, "job", "percent") is not None,
+        value_fn=lambda game, zone: game["job"]["percent"],
+    ),
+    SernuvioSensorDescription(
+        kind=GAME,
+        key="game_restarts",
+        translation_key="game_restarts",
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda game: game.get("status") != "unknown" and game.get("restarts") is not None,
+        value_fn=lambda game, zone: game["restarts"],
+    ),
+    SernuvioSensorDescription(
+        kind=GAME,
+        key="game_updated",
+        translation_key="game_updated",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        exists_fn=lambda game: bool(game.get("updated")),
+        value_fn=lambda game, zone: _time(game["updated"], zone),
     ),
 )
 

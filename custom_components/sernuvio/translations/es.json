@@ -55,6 +55,9 @@
   "exceptions": {
     "action_failed": {
       "message": "El panel lo ha rechazado: {error}"
+    },
+    "action_unavailable": {
+      "message": "Acción no disponible."
     }
   },
   "entity": {
@@ -74,6 +77,54 @@
       },
       "backup_running": {
         "name": "Copia en curso"
+      },
+      "fail2ban": {
+        "name": "Fail2ban activo"
+      },
+      "automatic_security_updates": {
+        "name": "Actualizaciones de seguridad automáticas"
+      },
+      "system_update_running": {
+        "name": "Actualización del sistema en curso"
+      },
+      "last_upgrade_ok": {
+        "name": "Última actualización del sistema correcta"
+      },
+      "https_enabled": {
+        "name": "HTTPS activado"
+      },
+      "certificate_renewing": {
+        "name": "Operación de certificado en curso"
+      },
+      "malware_scanning": {
+        "name": "Análisis antimalware en curso"
+      },
+      "git_deploying": {
+        "name": "Despliegue de Git en curso"
+      },
+      "certificate_problem": {
+        "name": "Problema de certificado"
+      },
+      "malware_detected": {
+        "name": "Software malicioso detectado"
+      },
+      "backup_missing": {
+        "name": "Archivos de copia ausentes"
+      },
+      "wordpress_running": {
+        "name": "Operación de WordPress en curso"
+      },
+      "cache_enabled": {
+        "name": "Caché de página activada"
+      },
+      "cron_enabled": {
+        "name": "Tarea activada"
+      },
+      "cron_problem": {
+        "name": "Problema de tarea"
+      },
+      "game_installed": {
+        "name": "Juego instalado"
       }
     },
     "sensor": {
@@ -174,6 +225,117 @@
           "stopped": "Detenido",
           "stopping": "Deteniendo"
         }
+      },
+      "panel_version": {
+        "name": "Versión del panel"
+      },
+      "security_status": {
+        "name": "Estado de seguridad",
+        "state": {
+          "green": "Verde",
+          "yellow": "Amarillo",
+          "red": "Rojo"
+        }
+      },
+      "security_high": {
+        "name": "Alertas de seguridad críticas"
+      },
+      "security_medium": {
+        "name": "Alertas de seguridad medias"
+      },
+      "security_low": {
+        "name": "Alertas de seguridad leves"
+      },
+      "server_version": {
+        "name": "Versión del servidor"
+      },
+      "network_receive": {
+        "name": "Velocidad de recepción"
+      },
+      "network_send": {
+        "name": "Velocidad de envío"
+      },
+      "blocked_ips": {
+        "name": "Direcciones IP bloqueadas"
+      },
+      "running_services": {
+        "name": "Servicios activos"
+      },
+      "updates_checked": {
+        "name": "Última búsqueda de actualizaciones del sistema"
+      },
+      "certificate_status": {
+        "name": "Estado del certificado",
+        "state": {
+          "none": "Sin certificado",
+          "valid": "Válido",
+          "expiring": "Próximo a caducar",
+          "expired": "Caducado"
+        }
+      },
+      "certificate_days": {
+        "name": "Días restantes del certificado"
+      },
+      "backup_count": {
+        "name": "Número de copias de seguridad"
+      },
+      "backup_size": {
+        "name": "Tamaño aproximado de las copias"
+      },
+      "malware_findings": {
+        "name": "Detecciones de software malicioso"
+      },
+      "malware_scanned": {
+        "name": "Último análisis antimalware"
+      },
+      "wordpress_high": {
+        "name": "Alertas críticas de WordPress"
+      },
+      "wordpress_scanned": {
+        "name": "Último análisis de WordPress"
+      },
+      "git_behind": {
+        "name": "Commits de Git pendientes"
+      },
+      "git_deployed": {
+        "name": "Último despliegue de Git"
+      },
+      "cron_count": {
+        "name": "Tareas programadas"
+      },
+      "cron_status": {
+        "name": "Estado de la tarea",
+        "state": {
+          "never": "Nunca ejecutada",
+          "ok": "Correcta",
+          "failed": "Fallida",
+          "timeout": "Tiempo agotado",
+          "running": "En ejecución"
+        }
+      },
+      "cron_last_run": {
+        "name": "Última ejecución de la tarea"
+      },
+      "mailbox_count": {
+        "name": "Número de buzones"
+      },
+      "mail_used": {
+        "name": "Espacio de correo utilizado"
+      },
+      "memory_limit": {
+        "name": "Límite de memoria"
+      },
+      "memory_percent": {
+        "name": "Uso de memoria"
+      },
+      "game_progress": {
+        "name": "Progreso de instalación o actualización"
+      },
+      "game_restarts": {
+        "name": "Reinicios del servidor de juego"
+      },
+      "game_updated": {
+        "name": "Última actualización del juego"
       }
     },
     "switch": {
@@ -193,6 +355,36 @@
       },
       "update": {
         "name": "Actualizar el juego"
+      },
+      "check_updates": {
+        "name": "Buscar actualizaciones del sistema"
+      },
+      "install_updates": {
+        "name": "Instalar actualizaciones del sistema"
+      },
+      "renew_certificate": {
+        "name": "Renovar certificado"
+      },
+      "scan_malware": {
+        "name": "Buscar software malicioso"
+      },
+      "wordpress_scan": {
+        "name": "Analizar seguridad de WordPress"
+      },
+      "wordpress_update": {
+        "name": "Instalar actualizaciones de WordPress"
+      },
+      "purge_cache": {
+        "name": "Vaciar caché de página"
+      },
+      "git_pull": {
+        "name": "Desplegar desde Git"
+      },
+      "container_update": {
+        "name": "Actualizar contenedor"
+      },
+      "cron_run": {
+        "name": "Ejecutar tarea ahora"
       }
     },
     "image": {

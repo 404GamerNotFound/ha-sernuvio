@@ -16,6 +16,10 @@ DETAIL_INTERVALS = {
     "certificate": 1800,
     "backups": 900,
     "maintenance": 900,
+    "cache": 300,
+    "git": 300,
+    "malware": 300,
+    "cron": 300,
 }
 MAX_DETAILS_PER_POLL = 60
 DETAIL_CONCURRENCY = 4
@@ -28,5 +32,7 @@ WEBSITE = "website"
 CONTAINER = "container"
 VM = "vm"
 GAME = "game"
+CRON = "cron"
+MAIL = "mail"
 
 LOCAL_SERVER = "local"

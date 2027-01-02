@@ -118,6 +118,43 @@ ANSWERS: dict[str, Any] = {
         }
     ],
     "/servers": [server("main", True), server("node2", False, state="stale")],
+    "/security-audit": {
+        "counts": {"high": 1, "medium": 2, "low": 0, "red": 1, "yellow": 0, "green": 1},
+        "server": [],
+        "sites": [{"website_id": 3, "light": "green"}, {"website_id": 5, "light": "red"}],
+    },
+    "/server/protection": {
+        "installed": True,
+        "running": True,
+        "updates": True,
+        "jails": [
+            {"name": "sshd", "ips": ["192.0.2.1"]},
+            {"name": "nginx", "ips": ["192.0.2.1", "192.0.2.2"]},
+        ],
+        "ignore": ["192.0.2.3"],
+    },
+    "/server/history": {
+        "hours": 1,
+        "points": [
+            {"at": "2026-12-27 10:00:00", "net_rx": 0, "net_tx": 512},
+            {"at": "2026-12-27 10:01:00", "net_rx": 1024, "net_tx": 0},
+        ],
+    },
+    "/mail/domains": [
+        {
+            "id": 8,
+            "domain": "example.org",
+            "accounts": [
+                {
+                    "id": 1,
+                    "address": "private-mailbox@example.org",
+                    "used_bytes": 1024**3,
+                    "vacation_text": "private message",
+                },
+                {"id": 2, "address": "other@example.org", "used_bytes": 0},
+            ],
+        }
+    ],
     "/server/updates": {
         "checked_at": "",
         "pending": [{"name": "nginx", "from": "1", "to": "2"}],
@@ -142,6 +179,19 @@ ANSWERS: dict[str, Any] = {
             "cpu_percent": 1.5,
             "memory_used": 64 * 1024**2,
             "memory_limit": 256 * 1024**2,
+        },
+        {
+            "id": "container-42",
+            "name": "Managed container",
+            "container": "svc-42",
+            "image": "example/image:1",
+            "state": "running",
+            "website_id": None,
+            "domain": None,
+            "game_server": False,
+            "cpu_percent": 0,
+            "memory_used": 0,
+            "memory_limit": 1024**3,
         },
         {
             "id": "minecraft",
@@ -239,10 +289,35 @@ for _site in (3, 5):
             "schedule": "daily",
             "keep": 7,
             "backups": [
-                {"id": 1, "created_at": "2026-12-26 03:00:00", "size": "1 MB"},
-                {"id": 2, "created_at": "2026-12-27 03:00:00", "size": "1 MB"},
+                {"id": 1, "created_at": "2026-12-26 03:00:00", "size": "1,5 GB", "exists": True},
+                {"id": 2, "created_at": "2026-12-27 03:00:00", "size": "512,0 MB", "exists": True},
             ],
         },
+        f"/websites/{_site}/cache": {"available": True, "enabled": False, "minutes": 10},
+        f"/websites/{_site}/git": {
+            "connected": True,
+            "busy": False,
+            "behind": 0,
+            "url": "https://private-repository.example.net/repo",
+            "deployed_at": "2026-12-27 03:00:00",
+        },
+        f"/websites/{_site}/malware": {
+            "scanned_at": 1798365600,
+            "running": False,
+            "files": 100,
+            "clamav": True,
+            "findings": [{"path": "/private/malicious.php"}] if _site == 3 else [],
+        },
+        f"/websites/{_site}/cron": [
+            {
+                "id": 4,
+                "name": "Nightly task",
+                "target": "private-task-command",
+                "enabled": 1,
+                "last_status": "ok",
+                "last_run_at": "2026-12-27 03:00:00",
+            },
+        ],
         f"/websites/{_site}/maintenance": {"enabled": False, "ips": [], "your_ip": "10.0.0.9"},
     }
 

@@ -23,12 +23,14 @@ from .api import (
 )
 from .const import (
     CONTAINER,
+    CRON,
     DETAIL_CONCURRENCY,
     DETAIL_INTERVALS,
     DETAIL_TIMEOUT,
     DOMAIN,
     GAME,
     LOCAL_SERVER,
+    MAIL,
     MAX_DETAILS_PER_POLL,
     PANEL,
     SERVER,
@@ -66,6 +68,7 @@ class SernuvioCoordinator(DataUpdateCoordinator[SernuvioData]):
         self.timezone: tzinfo = dt_util.get_default_time_zone()
         # Per website and part: when it was fetched, and what came back
         self._details: dict[tuple[str, str], tuple[float, Any]] = {}
+        self._audit: tuple[float, Any] = (float("-inf"), None)
         self._later: CALLBACK_TYPE | None = None
 
     @property
@@ -82,7 +85,10 @@ class SernuvioCoordinator(DataUpdateCoordinator[SernuvioData]):
         """Fetch the lists, then the details of the websites that are due."""
         try:
             me = await self.client.get("/me")
-            websites = {str(site["id"]): site for site in await self.client.get("/websites")}
+            listed = await self.client.get("/websites")
+            if listed is None:
+                raise UpdateFailed("Website list temporarily unavailable")
+            websites = {str(site["id"]): site for site in listed}
         except (SernuvioAuthError, SernuvioCertificateError) as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except SernuvioError as err:
@@ -91,7 +97,20 @@ class SernuvioCoordinator(DataUpdateCoordinator[SernuvioData]):
         await self._async_set_timezone(me.get("timezone"))
         admin = me["role"] in ("admin", "cluster_admin")
         features = me.get("features", {})
-        alerts, servers, updates, containers, vms, games, wordpress, _ = await asyncio.gather(
+        (
+            alerts,
+            servers,
+            updates,
+            containers,
+            vms,
+            games,
+            wordpress,
+            audit,
+            protection,
+            history,
+            mail,
+            _,
+        ) = await asyncio.gather(
             self._optional("/alerts"),
             self._optional("/servers", admin),
             self._optional("/server/updates", admin),
@@ -99,30 +118,82 @@ class SernuvioCoordinator(DataUpdateCoordinator[SernuvioData]):
             self._optional("/vms", features.get("vms", False)),
             self._optional("/steam", features.get("steam", False)),
             self._optional("/wordpress"),
+            self._async_audit(admin),
+            self._optional("/server/protection", admin),
+            self._optional("/server/history?hours=1", admin),
+            self._optional("/mail/domains"),
             self._async_update_details(websites),
         )
 
-        blogs = {str(blog["website_id"]): blog for blog in (wordpress or {}).get("sites", [])}
+        blogs = {str(blog["website_id"]): blog for blog in ((wordpress or {}).get("sites") or [])}
+        security = {
+            str(site["website_id"]): site["light"] for site in ((audit or {}).get("sites") or [])
+        }
         for key, site in websites.items():
             site["alerts"] = (
                 None if alerts is None else [a for a in alerts if a["website_id"] == site["id"]]
             )
             site["wordpress"] = blogs.get(key)
+            site["security_light"] = security.get(key)
             for part in DETAIL_INTERVALS:
                 site[part] = self._details.get((key, part), (0, None))[1]
 
+        points = (history or {}).get("points") or []
+        network = points[-1] if points else {}
         return {
-            PANEL: {PANEL: {"me": me, "alerts": alerts, "websites": len(websites)}},
+            PANEL: {
+                PANEL: {
+                    "me": me,
+                    "alerts": alerts,
+                    "websites": len(websites),
+                    "security_counts": (audit or {}).get("counts"),
+                }
+            },
             SERVER: _by_key(
                 servers,
                 _server_key,
-                lambda server: {**server, "updates": updates if server["local"] else None},
+                lambda server: {
+                    **server,
+                    "updates": updates if server["local"] else None,
+                    "protection": _protection(protection) if server["local"] else None,
+                    "network": network if server["local"] else None,
+                },
             ),
             WEBSITE: websites,
-            CONTAINER: _by_key(containers, lambda container: container["id"]),
+            CONTAINER: _by_key(
+                containers,
+                lambda container: container["id"],
+                lambda container: {**container, "admin": admin},
+            ),
             VM: _by_key(vms, lambda vm: str(vm["id"])),
             GAME: _by_key(games, lambda game: str(game["id"])),
+            MAIL: _by_key(mail, lambda domain: str(domain["id"]), _mail_summary),
+            CRON: {
+                f"{key}_{task['id']}": {**task, "website_id": site["id"]}
+                for key, site in websites.items()
+                for task in site["cron"] or []
+            },
         }
+
+    def item_known(self, kind: str, key: str) -> bool:
+        """Keep devices and entities when their list is temporarily unavailable."""
+        items = self.data.get(kind)
+        if items is None or key in items:
+            return True
+        if kind == CRON:
+            website = (self.data[WEBSITE] or {}).get(key.partition("_")[0])
+            return website is not None and website["cron"] is None
+        return False
+
+    async def _async_audit(self, admin: bool) -> Any:
+        """Cache the more expensive security audit for five minutes."""
+        if not admin:
+            self._audit = (float("-inf"), None)
+            return None
+        now = self.hass.loop.time()
+        if now - self._audit[0] >= 300:
+            self._audit = (now, await self._optional("/security-audit"))
+        return self._audit[1]
 
     async def _optional(self, path: str, wanted: bool = True) -> Any:
         """Fetch something that the account or the panel may not offer."""
@@ -168,12 +239,12 @@ class SernuvioCoordinator(DataUpdateCoordinator[SernuvioData]):
                     value = await self.client.get(f"/websites/{site}/{part}")
                 except SernuvioConnectionError as err:
                     _LOGGER.debug("Website %s, %s: %s", site, part, err)
-                    return
+                    value = None
                 except SernuvioError as err:
                     # Not part of the account's plan, or not possible for this website
                     _LOGGER.debug("Website %s, %s: %s", site, part, err)
                     value = None
-                self._details[site, part] = (now, value)
+                self._details[site, part] = (now, _detail_summary(part, value))
 
         try:
             async with asyncio.timeout(DETAIL_TIMEOUT):
@@ -188,7 +259,11 @@ class SernuvioCoordinator(DataUpdateCoordinator[SernuvioData]):
     ) -> None:
         """Change something, then show the result."""
         try:
-            await self.client.post(path, body)
+            if not self.writable:
+                raise SernuvioError("Read-only API key")
+            result = await self.client.post(path, body)
+            if isinstance(result, dict) and result.get("ok") is False:
+                raise SernuvioError(str(result.get("message") or "Action failed"))
         except SernuvioError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -232,3 +307,58 @@ def _by_key(
 ) -> dict[str, Item] | None:
     """Index a list, keeping None."""
     return None if items is None else {key(item): change(item) for item in items}
+
+
+def _detail_summary(part: str, value: Any) -> Any:
+    """Keep only the fields needed by entities, not repository URLs or task commands."""
+    if value is None:
+        return None
+    if part == "cron":
+        return [
+            {
+                key: task[key]
+                for key in ("id", "name", "enabled", "last_status", "last_run_at")
+                if key in task
+            }
+            | {"problem": bool(task.get("problem"))}
+            for task in value
+        ]
+    if part == "git":
+        return {
+            key: value[key]
+            for key in ("connected", "busy", "behind", "deployed_at")
+            if key in value
+        }
+    if part == "malware":
+        return {key: value[key] for key in ("scanned_at", "running") if key in value} | {
+            "findings": len(value["findings"]) if isinstance(value.get("findings"), list) else None
+        }
+    return value
+
+
+def _mail_summary(domain: Item) -> Item:
+    """Aggregate mailbox usage without retaining any mailbox addresses or messages."""
+    accounts = domain.get("accounts")
+    usage = [account.get("used_bytes") for account in accounts] if accounts is not None else None
+    return {
+        "domain": domain["domain"],
+        "mailboxes": len(accounts) if accounts is not None else None,
+        "used_bytes": sum(usage)
+        if usage is not None and all(x is not None for x in usage)
+        else None,
+    }
+
+
+def _protection(protection: Item | None) -> Item | None:
+    """Keep blocked addresses, but not allowlists."""
+    if protection is None:
+        return None
+    jails = protection.get("jails")
+    ips = (
+        sorted({ip for jail in jails for ip in jail["ips"]})
+        if (
+            protection.get("running") and jails is not None and all("ips" in jail for jail in jails)
+        )
+        else None
+    )
+    return {"running": protection.get("running"), "updates": protection.get("updates"), "ips": ips}

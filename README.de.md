@@ -33,33 +33,39 @@ Dein Hosting-Panel [Sernuvio](https://sernuvio.de) in Home Assistant: Server, We
 
 ```
 Sernuvio-Panel
-└── Server (dieser und die des Verbunds)
-    ├── Webseite
-    │   └── ihr Docker-Container
-    ├── andere Container, etwa Spieleserver
-    ├── Virtuelle Maschine
-    └── Spieleserver (SteamCMD)
+├── Server (dieser und die des Verbunds)
+│   ├── Webseite
+│   │   ├── ihr Docker-Container
+│   │   └── geplante Aufgaben (Cron)
+│   ├── andere Container, etwa Spieleserver
+│   ├── Virtuelle Maschine
+│   └── Spieleserver (SteamCMD)
+└── Mail-Domains
 ```
 
-Jede Webseite, jeder Container, jede virtuelle Maschine und jeder Spieleserver ist ein eigenes Gerät. So lassen sie sich einem Bereich zuordnen, in Automationen benutzen oder abschalten. Neue erscheinen von selbst, gelöschte verschwinden.
+Jede Webseite, jeder Container, jede virtuelle Maschine, jeder Spieleserver, jede geplante Aufgabe und jede Mail-Domain ist ein eigenes Gerät. So lassen sie sich einem Bereich zuordnen, in Automationen benutzen oder abschalten. Neue erscheinen von selbst, gelöschte verschwinden.
 
 | Gerät | Zu sehen | Mit einem Schlüssel, der ändern darf |
 |---|---|---|
-| Panel | Hinweise, Zahl der Webseiten, Ablauf des API-Schlüssels | |
-| Server | CPU, Arbeitsspeicher, Festplatte, gestoppte Dienste, anstehende Updates, Neustart nötig; Last, freier Platz und Laufzeit sind anfangs abgeschaltet | |
-| Webseite | erreichbar, Problem, Antwortzeit, Verfügbarkeit über 30 Tage, Zugriffe heute, Traffic im Monat, Ablauf des Zertifikats, letzte Sicherung, PHP-Version, WordPress-Updates, Vorschaubild | Wartungsmodus, jetzt sichern, Erreichbarkeit überwachen |
-| Container | läuft, Zustand, CPU, Arbeitsspeicher | starten, stoppen, neu starten |
+| Panel | Hinweise, Zahl der Webseiten, Ablauf des API-Schlüssels, Panel-Version, Anzahl und Status der Sicherheitsbefunde | |
+| Server | CPU, Arbeitsspeicher, Festplatte, Dienste, Updates, nötiger Neustart, Version; lokale Netzwerkraten und Schutzstatus (gesperrte IP-Adressen, Fail2ban, automatische Sicherheitsupdates), Systemupdate-Status; Last, freier Platz und Laufzeit sind anfangs abgeschaltet | Systemupdates suchen und installieren (Installation zunächst deaktiviert) |
+| Webseite | Erreichbarkeit, Problem, Antwortzeit, Verfügbarkeit, Traffic, Zertifikatsstatus und Restlaufzeit, Sicherungsanzahl und ungefähre Größe, fehlende Sicherungen, PHP, WordPress-Updates und Sicherheitsbefunde, Schadcode-Suche, Sicherheitsstatus, Cache- und Git-Status, Anzahl der Cronjobs, Vorschau | Wartungsmodus, jetzt sichern, Erreichbarkeit überwachen, Zertifikat erneuern, WordPress-Smart-Updates und Sicherheitsprüfung, Schadcode-Suche, Cache leeren, Git-Deployment |
+| Container | läuft, Zustand, CPU, Arbeitsspeicherverbrauch und Limit | starten, stoppen, neu starten; vom Administrator verwaltete Container aktualisieren |
 | Virtuelle Maschine | läuft, Zustand, Arbeitsspeicher, Festplatte | starten, herunterfahren, neu starten |
-| Spieleserver | läuft, Zustand (auch „Abgestürzt“ und „Wird installiert oder aktualisiert“), Problem, Arbeitsspeicher, Festplatte, Adresse für Mitspieler | starten, stoppen, neu starten, Spiel aktualisieren |
+| Spieleserver | läuft, Zustand, Problem, Arbeitsspeicher, Festplatte, Adresse für Mitspieler, Installations- und Update-Fortschritt, installiert, Neustarts, letztes Update | starten, stoppen, neu starten, Spiel aktualisieren |
+| Cronjob | aktiviert, letzter Status, Problem, letzte Ausführung | jetzt ausführen |
+| Mail-Domain | Anzahl der Postfächer und belegter Gesamtspeicher | |
 
-Was erscheint, hängt vom Konto des Schlüssels ab. Administratoren sehen alles, Kunden nur ihre eigenen Webseiten, Container und virtuellen Maschinen und keine Server.
+Was erscheint, hängt vom Konto des Schlüssels ab. Administratoren sehen alles, Kunden nur die Ressourcen, auf die ihr Konto Zugriff hat, und keine Server.
 
-**Container und der Verbrauch virtueller Maschinen brauchen ein Panel ab 0.28.0, Spieleserver eins ab 0.29.0.** Gemeint sind Spieleserver, die mit SteamCMD installiert sind; die von Pterodactyl erscheinen als Container. Alles andere geht ab 0.26.0.
+**Container und der Verbrauch virtueller Maschinen brauchen ein Panel ab 0.28.0, Spieleserver eins ab 0.29.0.** Gemeint sind Spieleserver, die mit SteamCMD installiert sind; die von Pterodactyl erscheinen als Container. Die zusätzlichen Entitäten in 1.2.0 sind von den jeweiligen REST-Endpunkten und Kontoberechtigungen abhängig. Fehlende Funktionen werden nicht angezeigt oder als nicht verfügbar markiert, ohne andere Geräte zu löschen.
 
 ## Gut zu wissen
 
-- Das Panel wird einmal in der Minute gefragt. Statistiken folgen alle 5 Minuten, Sicherungen und Wartungsmodus alle 15, Zertifikate alle 30.
+- Das Panel wird einmal in der Minute gefragt. Statistiken folgen alle 5 Minuten, Sicherungen und Wartungsmodus alle 15, Zertifikate alle 30. Cache, Git, Schadcode-Suche, Cron und Sicherheitsprüfung werden alle 5 Minuten abgefragt. Bei größeren Installationen verteilen sich die Webseitendetails auf mehrere Abfragen.
 - Wer einen Container, eine virtuelle Maschine oder einen Spieleserver ausschaltet, hält sie wirklich an. Besucher der Webseite sehen dann einen Fehler, Mitspieler verlieren die Verbindung.
+- Die Installation von Systemupdates ist standardmäßig deaktiviert. Aktiviere den Knopf in der Entitätsverwaltung nur bei Bedarf. WordPress-Updates nutzen den Smart-Update-Modus des Panels. Updates und Deployments können den Dienst unterbrechen.
+- Sicherungsgrößen sind Schätzungen anhand der gerundeten Größenangaben des Panels. Der Mail-Speicher ist nicht verfügbar, wenn ein Messwert fehlt. Netzwerkraten gibt es nur für den lokalen Server.
 - Während ein Spiel installiert oder aktualisiert wird, sind Schalter und Knöpfe dazu nicht verfügbar.
 - Bekommt das Panel ein neues Zertifikat oder läuft der Schlüssel ab, bittet Home Assistant darum, die Verbindung zu prüfen.
 - Dürfen sich Administratoren nur aus bestimmten Netzen anmelden, muss die Adresse von Home Assistant dazugehören.

@@ -15,7 +15,7 @@ from homeassistant.const import CONF_URL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 
-from .const import CONTAINER, DOMAIN, GAME, LOCAL_SERVER, PANEL, SERVER, VM, WEBSITE
+from .const import CONTAINER, CRON, DOMAIN, GAME, LOCAL_SERVER, MAIL, PANEL, SERVER, VM, WEBSITE
 from .coordinator import Item, SernuvioCoordinator
 
 MANUFACTURER = "Sernuvio"
@@ -119,6 +119,18 @@ def async_update_devices(hass: HomeAssistant, coordinator: SernuvioCoordinator) 
             configuration_url=f"{url}/steam/{key}",
         )
 
+    for key, task in (data[CRON] or {}).items():
+        add(
+            CRON,
+            key,
+            (WEBSITE, str(task["website_id"])),
+            name=task["name"] or f"Cron {task['id']}",
+            model="Cron",
+            configuration_url=f"{url}/websites/{task['website_id']}",
+        )
+    for key, domain in (data[MAIL] or {}).items():
+        add(MAIL, key, panel, name=domain["domain"], model="Mail", configuration_url=f"{url}/mail")
+
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if not is_known(coordinator, device):
             registry.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
@@ -130,8 +142,7 @@ def is_known(coordinator: SernuvioCoordinator, device: dr.DeviceEntry) -> bool:
     for domain, value in device.identifiers:
         if domain == DOMAIN and value.startswith(prefix):
             kind, _, key = value.removeprefix(prefix).partition("_")
-            items = coordinator.data.get(kind)
-            return items is None or key in items
+            return coordinator.item_known(kind, key)
     return False
 
 

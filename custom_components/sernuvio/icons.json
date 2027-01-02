@@ -9,6 +9,24 @@
       },
       "backup_running": {
         "default": "mdi:backup-restore"
+      },
+      "fail2ban": {
+        "default": "mdi:shield-lock"
+      },
+      "automatic_security_updates": {
+        "default": "mdi:shield-sync"
+      },
+      "https_enabled": {
+        "default": "mdi:lock"
+      },
+      "cache_enabled": {
+        "default": "mdi:cached"
+      },
+      "cron_enabled": {
+        "default": "mdi:calendar-check"
+      },
+      "game_installed": {
+        "default": "mdi:controller"
       }
     },
     "sensor": {
@@ -74,6 +92,99 @@
       },
       "game_state": {
         "default": "mdi:controller"
+      },
+      "panel_version": {
+        "default": "mdi:information-outline"
+      },
+      "server_version": {
+        "default": "mdi:information-outline"
+      },
+      "security_status": {
+        "default": "mdi:shield-check"
+      },
+      "security_high": {
+        "default": "mdi:shield-alert"
+      },
+      "security_medium": {
+        "default": "mdi:shield-alert-outline"
+      },
+      "security_low": {
+        "default": "mdi:shield-outline"
+      },
+      "network_receive": {
+        "default": "mdi:download-network"
+      },
+      "network_send": {
+        "default": "mdi:upload-network"
+      },
+      "blocked_ips": {
+        "default": "mdi:shield-lock"
+      },
+      "running_services": {
+        "default": "mdi:cogs"
+      },
+      "updates_checked": {
+        "default": "mdi:update"
+      },
+      "certificate_status": {
+        "default": "mdi:certificate"
+      },
+      "certificate_days": {
+        "default": "mdi:certificate"
+      },
+      "backup_count": {
+        "default": "mdi:backup-restore"
+      },
+      "backup_size": {
+        "default": "mdi:harddisk"
+      },
+      "malware_findings": {
+        "default": "mdi:bug"
+      },
+      "malware_scanned": {
+        "default": "mdi:shield-search"
+      },
+      "wordpress_high": {
+        "default": "mdi:wordpress"
+      },
+      "wordpress_scanned": {
+        "default": "mdi:wordpress"
+      },
+      "git_behind": {
+        "default": "mdi:source-branch"
+      },
+      "git_deployed": {
+        "default": "mdi:source-branch"
+      },
+      "cron_count": {
+        "default": "mdi:calendar-clock"
+      },
+      "cron_status": {
+        "default": "mdi:calendar-clock"
+      },
+      "cron_last_run": {
+        "default": "mdi:calendar-clock"
+      },
+      "mailbox_count": {
+        "default": "mdi:email-multiple"
+      },
+      "mail_used": {
+        "default": "mdi:email"
+      },
+      "memory_limit": {
+        "default": "mdi:memory"
+      },
+      "memory_percent": {
+        "default": "mdi:memory"
+      },
+      "game_progress": {
+        "default": "mdi:progress-download"
+      },
+      "game_restarts": {
+        "default": "mdi:restart"
+      },
+      "game_updated": {
+        "default": "mdi:controller"
       }
     },
     "switch": {
@@ -90,6 +201,36 @@
     "button": {
       "backup": {
         "default": "mdi:cloud-upload"
+      },
+      "check_updates": {
+        "default": "mdi:update"
+      },
+      "install_updates": {
+        "default": "mdi:package-up"
+      },
+      "renew_certificate": {
+        "default": "mdi:certificate"
+      },
+      "scan_malware": {
+        "default": "mdi:shield-search"
+      },
+      "wordpress_scan": {
+        "default": "mdi:wordpress"
+      },
+      "wordpress_update": {
+        "default": "mdi:wordpress"
+      },
+      "purge_cache": {
+        "default": "mdi:cached"
+      },
+      "git_pull": {
+        "default": "mdi:source-pull"
+      },
+      "container_update": {
+        "default": "mdi:docker"
+      },
+      "cron_run": {
+        "default": "mdi:play"
       }
     },
     "image": {
